@@ -62,7 +62,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small IT3190 -- Nhóm [Số nhóm]}
+\fancyhead[L]{\small IT3190 -- Nhóm 23}
 \fancyhead[R]{\small Phát hiện tin tuyển dụng lừa đảo (FT-Cluster \& FastText)}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -86,29 +86,25 @@
 % ==================== TRANG BÌA (HUST - IT3190) ====================
 \begin{titlepage}
 \centering
-\vspace*{0.5cm}
+\vspace*{0.2cm}
 {\large\bfseries ĐẠI HỌC BÁCH KHOA HÀ NỘI}\\[0.2cm]
-{\large\bfseries TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG}\\[0.5cm]
-\rule{8cm}{0.6pt}\\[1.6cm]
+{\large\bfseries TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG}\\[0.55cm]
+\includegraphics[height=3.1cm]{hust_logo.png}\\[0.75cm]
 
 {\Large\bfseries BÁO CÁO BÀI TẬP LỚN}\\[0.35cm]
-{\large\bfseries HỌC PHẦN: NHẬP MÔN HỌC MÁY (IT3190)}\\[1.4cm]
+{\large\bfseries HỌC PHẦN: NHẬP MÔN HỌC MÁY (IT3190)}\\[1.2cm]
 
-\begin{tcolorbox}[colback=SoftBg, colframe=PrimaryBlue, boxrule=1.0pt, arc=3pt, left=12pt, right=12pt, top=14pt, bottom=14pt]
-\centering
-{\LARGE\bfseries\color{PrimaryBlue} PHÁT HIỆN TIN TUYỂN DỤNG LỪA ĐẢO TRỰC TUYẾN}\\[0.35cm]
-{\large\bfseries Phương pháp Phân cụm Danh mục Kết hợp FastText Tự Huấn luyện (\texttt{FT-Cluster}) và Ensemble Học máy trên Dữ liệu Văn bản Thưa}
-\end{tcolorbox}
+{\LARGE\bfseries\color{PrimaryBlue} PHÁT HIỆN TIN TUYỂN DỤNG LỪA ĐẢO}
 
-\vspace{1.8cm}
+\vspace{1.6cm}
 \begin{flushleft}
 \hspace{1.8cm}
 \begin{minipage}{12.5cm}
 \renewcommand{\arraystretch}{1.35}
 \begin{tabular}{@{}ll@{}}
-\textbf{Giảng viên hướng dẫn:} & [Họ và tên Giảng viên] \\
-\textbf{Mã lớp học phần:}      & [Mã lớp -- Học kỳ 2026.1] \\
-\textbf{Nhóm thực hiện:}       & Nhóm [Số nhóm] \\[0.35cm]
+\textbf{Giảng viên hướng dẫn:} & Nguyễn Thị Kim Anh \\
+\textbf{Mã lớp học phần:}      & 172876 -- Học kỳ 2026.1 \\
+\textbf{Nhóm thực hiện:}       & Nhóm 23 \\[0.35cm]
 \textbf{Thành viên nhóm:}      & 1. Trương Nguyễn Bình Minh -- MSSV: 202416280 \\
                                & 2. Uông Gia Bảo -- MSSV: 202416133 \\
                                & 3. Lê Trần Anh -- MSSV: 202416112 \\
@@ -121,17 +117,7 @@
 {\normalsize\bfseries HÀ NỘI, NĂM 2026}
 \end{titlepage}
 
-% ==================== TÓM TẮT (ABSTRACT) ====================
 \pagenumbering{roman}
-\chapter*{TÓM TẮT}
-\addcontentsline{toc}{chapter}{TÓM TẮT}
-
-Lừa đảo tuyển dụng trực tuyến (\emph{Online Recruitment Fraud -- ORF}) đang gia tăng mạnh trên các cổng việc làm, gây thiệt hại tài chính và rò rỉ dữ liệu cá nhân của ứng viên. Bài toán đặt ra ba thách thức học máy cốt lõi trên bộ dữ liệu EMSCAD (17.880 tin tuyển dụng, 18 trường): (i) \textbf{mất cân bằng lớp nghiêm trọng} (~20:1, tin giả chỉ chiếm 4,84\%); (ii) \textbf{dữ liệu đa phương thức nhiều nhiễu} gồm 5 trường văn bản còn nguyên thẻ HTML, các chuỗi địa điểm/lương dị thường và biến phân loại đuôi dài tới 1.070 nhãn; và (iii) \textbf{nguy cơ rò rỉ dữ liệu} từ cột chọn mẫu \texttt{in\_balanced\_dataset} cùng tỷ lệ lặp cao của mô tả công việc và hồ sơ công ty.
-
-Báo cáo trình bày quy trình khoa học dữ liệu từ phân tích khám phá (EDA) dẫn dắt trực tiếp từng quyết định tiền xử lý, đề xuất pipeline \textbf{\texttt{FT-Cluster}} hoàn toàn ngoại tuyến (\emph{offline}, fit riêng theo fold). Điểm nhấn của pipeline là kết hợp phân cụm phân cấp (\emph{Agglomerative Clustering}) dựa trên phân bố đồng xuất hiện cho hai cột khó \texttt{industry} (16~cụm) và \texttt{department} (14~cụm), dùng \textbf{FastText tự huấn luyện trên dữ liệu tuyển dụng} (subword 3--5 ký tự) làm cơ chế \texttt{semantic\_fallback} ngưỡng P95 để cứu các nhãn hiếm/chưa gặp và trích xuất 6~đặc trưng tương đồng ngữ nghĩa (\texttt{sim\_*}), kết hợp 5~bộ TF-IDF tách trường, 9~đặc trưng cấu trúc HTML/cách viết và 12~cờ tương tác đa cột.
-
-Trong kiểm định chéo, phương án C bổ sung TF-IDF theo từng trường đạt F1 cao hơn phương án B bổ sung vector FastText trên cả Linear SVM và Random Forest khi dùng trọng số lớp cân bằng. Nhóm kết hợp 50\% LightGBM, 30\% LinearSVC đã hiệu chuẩn và 20\% Random Forest. Trên 3.576 tin kiểm thử, tổ hợp phát hiện 155/173 tin giả và báo nhầm 12 tin thật, đạt \textbf{Precision 92,81\%}, \textbf{Recall 89,60\%} và \textbf{F1-score 91,18\%}. Cả 30 lỗi đều thuộc nhóm có mô tả chưa gặp khi huấn luyện.
-
 \tableofcontents
 \listoffigures
 \listoftables
@@ -165,8 +151,8 @@ Tin giả chỉ chiếm 4,84\% dữ liệu. Nếu luôn dự đoán mọi tin l�
 Báo cáo hướng tới xây dựng một quy trình hoàn chỉnh, nhất quán, có thể tái lập 100\% ngoại tuyến với bốn đóng góp trọng tâm:
 \begin{enumerate}[leftmargin=1.5em]
   \item \textbf{Tiền xử lý gắn chặt với bằng chứng EDA:} Mọi quyết định làm sạch HTML, bảo toàn mã ẩn danh, tạo cờ tương tác và xử lý biến đuôi dài đều được dẫn dắt trực tiếp bởi các quan sát thống kê trên tập huấn luyện.
-  \item \textbf{Đề xuất pipeline \texttt{FT-Cluster} dùng FastText tự huấn luyện:} Kết hợp phân cụm phân cấp (\emph{Agglomerative Clustering}) với \textbf{FastText tự huấn luyện theo miền tuyển dụng} (subword 3--5 ký tự) cho tác vụ \texttt{semantic\_fallback} (ngưỡng P95) và trích xuất 6~cột tương đồng ngữ nghĩa (\texttt{sim\_*}), chỉ học biểu diễn từ tập huấn luyện.
-  \item \textbf{Kiểm định chặt chẽ hai kịch bản chống rò rỉ:} Đánh giá toàn diện bằng 5-Fold \texttt{StratifiedGroupKFold} trên cả \texttt{Group-Desc} (mô tả mới) và \texttt{Group-Desc+Profile} (hồ sơ công ty chưa từng gặp), kèm hai bảng Ablation Study định lượng trên \texttt{Linear SVM} và \texttt{Random Forest}.
+  \item \textbf{Đề xuất quy trình \texttt{FT-Cluster} kết hợp FastText tự huấn luyện:} Kết hợp phân cụm phân cấp (\emph{Hierarchical Clustering}) với mô hình \textbf{FastText tự huấn luyện trên dữ liệu tuyển dụng} (biểu diễn chuỗi ký tự con 3--5 ký tự) nhằm phân cụm ngữ nghĩa cho các nhãn danh mục hiếm hoặc chưa từng xuất hiện trên tập kiểm thử dựa trên ngưỡng tương đồng phân vị thứ 95, đồng thời trích xuất sáu đặc trưng đo lường độ tương đồng ngữ nghĩa giữa các cặp trường văn bản mà không phụ thuộc mô hình bên ngoài.
+  \item \textbf{Kiểm định chặt chẽ theo hai kịch bản phân nhóm chống rò rỉ:} Đánh giá toàn diện bằng kiểm định chéo 5 lần phân tầng theo nhóm trên hai kịch bản tách biệt theo mô tả công việc mới và tách biệt đồng thời theo cả mô tả lẫn hồ sơ công ty chưa từng gặp, kèm hai nghiên cứu loại trừ (\emph{ablation study}) định lượng trên Linear SVM và Random Forest.
   \item \textbf{Mô hình tổ hợp và đánh giá trung thực:} Xây dựng mô hình \textbf{Soft-Voting Blend} (LightGBM + Calibrated LinearSVC + Random Forest) kết hợp tối ưu ngưỡng trên Out-of-Fold (OOF), phân tầng lỗi theo trạng thái hồ sơ công ty và phân tích minh bạch tác động của mô tả trùng lặp trên tập Test.
 \end{enumerate}
 
@@ -174,7 +160,7 @@ Báo cáo hướng tới xây dựng một quy trình hoàn chỉnh, nhất quá
 \chapter{TỔNG QUAN BỘ DỮ LIỆU}
 
 \section{Nguồn gốc và đặc điểm phiên bản EMSCAD}
-Nghiên cứu sử dụng bộ dữ liệu \emph{Employment Scam Aegean Dataset} (EMSCAD) do Vidros và cộng sự~\cite{vidros2017} công bố, gồm \textbf{17.880 tin tuyển dụng} và \textbf{18 cột}. Khác với bản sao rút gọn phổ biến trên Kaggle (\texttt{fake\_job\_postings.csv} đã bị xóa thẻ HTML và thêm cột \texttt{job\_id}), phiên bản EMSCAD nguyên gốc mà nhóm sử dụng giữ nguyên:
+Nghiên cứu sử dụng bộ dữ liệu \emph{Employment Scam Aegean Dataset} (EMSCAD) do Vidros và cộng sự~\cite{vidros2017} công bố, gồm \textbf{17.880 tin tuyển dụng} và \textbf{18 cột}. Dữ liệu có một số đặc điểm cơ bản sau:
 \begin{itemize}[leftmargin=1.5em]
   \item Toàn bộ cấu trúc thẻ HTML (\texttt{<p>}, \texttt{<li>}, \texttt{<b>}, \texttt{<a href="...">}) trong 4 trường văn bản dài và các mã ẩn danh liên hệ dạng \texttt{\#URL\_...\#}, \texttt{\#EMAIL\_...\#}, \texttt{\#PHONE\_...\#}.
   \item 5 cột kiểu chuỗi nhị phân \texttt{'t'/'f'} gồm 3 cờ đầu vào (\texttt{telecommuting}, \texttt{has\_company\_logo}, \texttt{has\_questions}), nhãn mục tiêu \texttt{fraudulent}, và cờ chọn mẫu \texttt{in\_balanced\_dataset}.
@@ -226,7 +212,7 @@ Toàn bộ quá trình phân tích khám phá (EDA) dưới đây được thự
 \section{Quan sát 1: Mất cân bằng lớp nghiêm trọng và tín hiệu từ dữ liệu thiếu}
 Hình~\ref{fig:imbalance} minh họa hai đặc điểm nền tảng của tập huấn luyện sạch:
 \begin{itemize}[leftmargin=1.5em]
-  \item \textbf{Độ lệch lớp ~20:1:} Tin giả chỉ có 688 mẫu so với 13.462 tin thật (4,86\%). Do đó không thể dùng Accuracy làm tiêu chí chọn mô hình, đồng thời các mô hình xác suất ở ngưỡng mặc định 0,5 sẽ có xu hướng bảo thủ và bỏ lọt tin giả (Recall thấp).
+  \item \textbf{Độ lệch lớp $\sim$20:1:} Tin giả chỉ có 688 mẫu so với 13.462 tin thật (4,86\%). Do đó không thể dùng Accuracy làm tiêu chí chọn mô hình, đồng thời các mô hình xác suất ở ngưỡng mặc định 0,5 sẽ có xu hướng bảo thủ và bỏ lọt tin giả (Recall thấp).
   \item \textbf{Dữ liệu thiếu mang thông tin (\emph{Missing Not At Random}):} Nếu xóa các dòng thiếu bất kỳ trường nào, tập dữ liệu sẽ mất trên 95\% số mẫu. Quan trọng hơn, tỷ lệ thiếu giữa hai lớp chênh lệch rất lớn ở một số cột trọng yếu --- đặc biệt ở \texttt{company\_profile}, có tới \textbf{69,8\% tin giả bị thiếu hồ sơ} so với chỉ \textbf{16,2\% ở tin thật} (gấp hơn 4,3 lần). Vì vậy, nhóm tuyệt đối không xóa dòng thiếu và không điền giá trị mode/median che lấp trạng thái thiếu, mà biểu diễn tường minh bằng nhóm \texttt{\_\_MISSING\_\_} và các cờ nhị phân \texttt{*\_missing}.
 \end{itemize}
 
@@ -255,14 +241,14 @@ Hình~\ref{fig:leakage} phơi bày hai nguồn rò rỉ nguy hiểm nếu áp d�
 Hình~\ref{fig:hardcols} tổng hợp ba phát hiện cốt lõi ở các cột dữ liệu có cấu trúc phức tạp:
 \begin{itemize}[leftmargin=1.5em]
   \item \textbf{Lỗi định dạng ở \texttt{location} là tín hiệu hành vi mạnh:} Trước khi chuẩn hóa chữ hoa/khoảng trắng, nhóm ghi nhận các tin có tên thành phố viết IN HOA toàn bộ (\texttt{loc\_is\_city\_upper}) có tỷ lệ giả tới \textbf{39,1\%} (gấp 8 lần mức nền 4,9\%); các tin dư khoảng trắng cuối chuỗi sau tên thành phố (\texttt{loc\_trail\_city}) đạt \textbf{13,9\%}; các tin thiếu thành phố đạt \textbf{8,1\%}. Do đó cần tách 5 cờ định dạng \emph{trước khi} làm sạch chuỗi, đồng thời chỉ OHE Top~10 quốc gia để tránh học vẹt theo địa danh nhỏ.
-  \item \textbf{Bất khả quy đổi ở \texttt{salary\_range}:} Cột này thiếu tới \textbf{84,0\%}, không có cột đơn vị tiền tệ hay kỳ trả lương (lẫn lộn mức theo giờ và theo năm) và chứa 152 dòng bắt đầu bằng \texttt{0-*}. Tuy nhiên hành vi \emph{có điền lương} ($>0$) có tỷ lệ giả \textbf{8,11\%} so với \textbf{4,31\%} khi để trống. Vì vậy, giải pháp tối ưu và sạch nhiễu nhất là chuyển thành cờ nhị phân \texttt{has\_salary}.
-  \item \textbf{Đuôi dài ở \texttt{department} và \texttt{industry}:} Nếu cắt OHE ở ngưỡng $\ge 20$ tin, \texttt{industry} (129 nhãn) vẫn phủ 96,4\% bản ghi có nhãn, nhưng \texttt{department} (1.070 nhãn tự do) bị đẩy tới \textbf{44,6\%} bản ghi vào chung nhóm \texttt{OTHER}, đồng thời tạo ra hơn 100 cột OHE thưa. Quan sát này dẫn trực tiếp tới giải pháp \textbf{\texttt{FT-Cluster}}: phân cụm phân cấp hai cột này theo bối cảnh \texttt{function} và dùng \textbf{FastText tự huấn luyện} làm cơ chế fallback theo ngữ nghĩa/subword cho các nhãn hiếm và chưa từng gặp.
+  \item \textbf{Dữ liệu thiếu nhất quán ở cột \texttt{salary\_range}:} Cột này thiếu tới \textbf{84,0\%}, không có cột đơn vị tiền tệ hay kỳ trả lương (lẫn lộn mức theo giờ và theo năm) và chứa 152 dòng bắt đầu bằng \texttt{0-*}. Tuy nhiên hành vi \emph{có điền lương} ($>0$) có tỷ lệ giả \textbf{8,11\%} so với \textbf{4,31\%} khi để trống. Vì vậy, giải pháp tối ưu và sạch nhiễu nhất là chuyển thành cờ nhị phân \texttt{has\_salary}.
+  \item \textbf{Dữ liệu hiếm ở \texttt{department} và \texttt{industry}:} Nếu cắt OHE ở ngưỡng $\ge 20$ tin, \texttt{industry} (129 nhãn) vẫn phủ 96,4\% bản ghi có nhãn, nhưng \texttt{department} (1.070 nhãn tự do) bị đẩy tới \textbf{44,6\%} bản ghi vào chung nhóm \texttt{OTHER}, đồng thời tạo ra hơn 100 cột OHE thưa. Quan sát này dẫn trực tiếp tới giải pháp \textbf{\texttt{FT-Cluster}}: phân cụm phân cấp hai cột này theo bối cảnh \texttt{function} và dùng \textbf{FastText tự huấn luyện} để ánh xạ theo ngữ nghĩa/chuỗi ký tự con cho các nhãn hiếm và chưa từng gặp.
 \end{itemize}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{fig3_hard_columns_eda.png}
-  \caption{Quan sát tiền đề 3 về các cột khó trên tập Train: (a) tín hiệu lỗi định dạng ở \texttt{location}; (b) phân bố rủi ro của \texttt{salary\_range}; (c) độ phủ đuôi dài của \texttt{department} và \texttt{industry} theo ngưỡng cắt OHE.}
+  \caption{Quan sát tiền đề 3 về các cột khó trên tập Train: (a) tín hiệu lỗi định dạng ở \texttt{location}; (b) phân bố rủi ro của \texttt{salary\_range}; (c) độ phủ dữ liệu hiếm của \texttt{department} và \texttt{industry} theo ngưỡng cắt OHE.}
   \label{fig:hardcols}
 \end{figure}
 
@@ -356,15 +342,47 @@ Tương đồng ngữ nghĩa & 5 cột văn bản & 6 cột cosine similarity (\
 \section{Làm sạch HTML, bảo toàn mã ẩn danh và đặc trưng tương tác}
 Trong dữ liệu EMSCAD gốc, hơn 1.780 đường dẫn \texttt{\#URL\_...\#} nằm ẩn bên trong thuộc tính \texttt{href="..."} hoặc \texttt{src="..."}. Nếu xóa thẻ HTML bằng biểu thức \texttt{<[\textasciicircum>]+>} ngay từ đầu, toàn bộ tín hiệu liên kết sẽ biến mất. Hàm \texttt{clean\_text()} khắc phục theo đúng thứ tự bốn bước: (1) trích xuất mã ẩn danh trong \texttt{href/src} ra ngoài thẻ; (2) thay thế các chuỗi băm bằng ba token chuẩn \texttt{MASKURL}, \texttt{MASKEMAIL}, \texttt{MASKPHONE} (tránh để mô hình học thuộc mã băm riêng lẻ); (3) loại bỏ comment HTML, thẻ \texttt{<script>}, \texttt{<style>} và mọi thẻ đánh dấu; (4) giải mã thực thể HTML (\texttt{html.unescape}) và chuẩn hóa khoảng trắng. Bốn cờ \texttt{*\_missing} được tính \emph{sau} bước này để bắt chính xác các ô chỉ chứa thẻ rỗng kiểu \texttt{<p>\&nbsp;</p>}.
 
-Song song đó, 9 đặc trưng cách viết/HTML (\texttt{*\_has\_li} trên 3 trường, \texttt{*\_has\_emphasis} trên 2 trường, \texttt{title\_is\_upper}, \texttt{title\_upper\_ratio}, và số từ của \texttt{description}/\texttt{requirements}) cùng 12 cờ tương tác \texttt{int\_*} từ Chương~3 được bổ sung để cung cấp tín hiệu độ dài và luật kết hợp vốn bị mất sau chuẩn hóa L2 của TF-IDF.
+Song song đó, 9 đặc trưng cách viết/HTML (\texttt{*\_has\_li} trên 3 trường, \texttt{*\_has\_emphasis} trên 2 trường, \texttt{title\_is\_upper}, \texttt{title\_upper\_ratio}, và số từ của \texttt{description}/\texttt{requirements}) cùng 12 cờ tương tác đa cột (\texttt{int\_*}) được bổ sung để cung cấp tín hiệu độ dài và luật kết hợp vốn bị mất sau chuẩn hóa L2 của TF-IDF. Bảng~\ref{tab:int12} liệt kê chi tiết toàn bộ 12 cờ tương tác được sử dụng trong pipeline.
+
+\begin{table}[H]
+\centering
+\caption{Chi tiết 12 cờ tương tác đa cột (\texttt{int\_*}) được xây dựng từ phân tích khám phá trên tập huấn luyện ($P(\text{fraud}\mid X) \ge 18\%$, $n \ge 200$).}
+\label{tab:int12}
+\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}r l Y@{}}
+\toprule
+\textbf{\#} & \textbf{Tên cờ tương tác} & \textbf{Điều kiện kích hoạt (giá trị bằng 1 khi thỏa mãn đồng thời)} \\
+\midrule
+1  & \texttt{int\_logo0\_prof\_miss}      & Không có logo công ty (\texttt{has\_company\_logo = 0}) và thiếu hồ sơ công ty. \\
+\rowcolor{RowAlt}
+2  & \texttt{int\_logo0\_prof\_miss\_q0}  & Không logo, thiếu hồ sơ công ty và không có câu hỏi sàng lọc (\texttt{has\_questions = 0}). \\
+3  & \texttt{int\_logo0\_prof\_miss\_us}  & Không logo, thiếu hồ sơ công ty và quốc gia là Hoa Kỳ (\texttt{country = US}). \\
+\rowcolor{RowAlt}
+4  & \texttt{int\_logo0\_req\_no\_li}     & Không logo và mục \texttt{requirements} có nội dung nhưng không dùng thẻ danh sách \texttt{<li>}. \\
+5  & \texttt{int\_logo0\_req\_short30}    & Không logo và mục \texttt{requirements} viết ngắn từ 1 đến 29 từ. \\
+\rowcolor{RowAlt}
+6  & \texttt{int\_logo0\_has\_email}      & Không logo và xuất hiện mã ẩn danh email (\texttt{\#EMAIL\_...\#}) trong các trường văn bản. \\
+7  & \texttt{int\_logo0\_desc\_money}     & Không logo và \texttt{description} đề cập đến số tiền (\texttt{\$}, \texttt{\pounds}, \texttt{€}, \texttt{USD}, \texttt{dollars}). \\
+\rowcolor{RowAlt}
+8  & \texttt{int\_logo0\_q0\_desc\_money} & Không logo, không có câu hỏi sàng lọc và \texttt{description} có nhắc đến số tiền. \\
+9  & \texttt{int\_logo0\_entry\_level}    & Không logo và yêu cầu kinh nghiệm ở mức \texttt{Entry level}. \\
+\rowcolor{RowAlt}
+10 & \texttt{int\_q0\_admin}              & Không có câu hỏi sàng lọc và chức năng công việc thuộc nhóm \texttt{Administrative}. \\
+11 & \texttt{int\_entry\_admin}           & Yêu cầu kinh nghiệm mức \texttt{Entry level} và chức năng công việc là \texttt{Administrative}. \\
+\rowcolor{RowAlt}
+12 & \texttt{int\_ustx\_req\_no\_li}      & Địa điểm tại bang Texas, Hoa Kỳ (\texttt{US, TX}) và \texttt{requirements} có nội dung nhưng không dùng thẻ \texttt{<li>}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \section{Cơ chế \texttt{FT-Cluster}: Phân cụm phân cấp và FastText tự huấn luyện}
 Nhóm xây dựng quy trình hai tầng, trong đó FastText được tự huấn luyện trên dữ liệu tuyển dụng của từng fold:
 
 \paragraph{Tầng 1 --- Phân cụm phân cấp theo bối cảnh đồng xuất hiện (không dùng nhãn $y$).}
-Với cột \texttt{industry}, mỗi ngành có ít nhất 20 tin được biểu diễn bằng vector tần suất xuất hiện cùng 37 mức \texttt{function} (chuẩn hóa L2). Tương tự, mỗi \texttt{department} có ít nhất 10 tin được biểu diễn bằng vector nối giữa phân bố đồng xuất hiện với \texttt{function} và với các cụm \texttt{industry} vừa tìm được. Thuật toán \emph{Agglomerative Clustering} (khoảng cách Cosine, liên kết \texttt{average}) quét số cụm $k \in [5, 25]$ cho \texttt{industry} và $k \in [3, 15]$ cho \texttt{department}, chọn $k^*$ tối đa hóa chỉ số Silhouette. Trên tập Train đầy đủ, thuật toán thu được \textbf{16 cụm \texttt{industry}} ($\text{Silhouette} = 0{,}3359$) và \textbf{14 cụm \texttt{department}} ($\text{Silhouette} = 0{,}3859$).
+Với cột \texttt{industry}, mỗi ngành có ít nhất 20 tin được biểu diễn bằng vector tần suất xuất hiện cùng 37 mức \texttt{function} (chuẩn hóa L2). Tương tự, mỗi \texttt{department} có ít nhất 10 tin được biểu diễn bằng vector nối giữa phân bố đồng xuất hiện với \texttt{function} và với các cụm \texttt{industry} vừa tìm được. Thuật toán \emph{Hierarchical Clustering} (khoảng cách Cosine, liên kết \texttt{average}) quét số cụm $k \in [5, 25]$ cho \texttt{industry} và $k \in [3, 15]$ cho \texttt{department}, chọn $k^*$ tối đa hóa chỉ số Silhouette. Trên tập Train đầy đủ, thuật toán thu được \textbf{16 cụm \texttt{industry}} ($\text{Silhouette} = 0{,}3359$) và \textbf{14 cụm \texttt{department}} ($\text{Silhouette} = 0{,}3859$).
 
-\paragraph{Tầng 2 --- FastText tự huấn luyện cho \texttt{semantic\_fallback} và 6 cột \texttt{sim\_*}.}
+\paragraph{Tầng 2 --- FastText tự huấn luyện để gán cụm dữ liệu hiếm và tính độ tương đồng ngữ nghĩa.}
 Trong mỗi fold train, một mô hình \textbf{FastText}~\cite{bojanowski2017} (64 chiều, CBOW, subword $n$-gram ký tự từ 3 đến 5, \texttt{bucket=100.000}, 3~epoch) được huấn luyện trực tiếp trên kho ngữ liệu tuyển dụng của fold đó (gồm tiêu đề, tên các danh mục và 80 từ đầu mỗi trường văn bản dài). Nhờ cơ chế subword, FastText tự sinh được vector có nghĩa cho cả những từ viết tắt hoặc chưa từng xuất hiện (OOV).
 \begin{itemize}[leftmargin=1.5em]
   \item \textbf{Gán cụm fallback ngưỡng P95:} Vector của mỗi nhãn danh mục là trung bình có trọng số IDF của các từ thành phần (chuẩn hóa L2). Tâm mỗi cụm $\mathbf{c}_m$ là trung bình chuẩn hóa các nhãn thuộc cụm đó; ngưỡng chấp nhận $\gamma_{95}$ là phân vị thứ 95 của độ tương đồng cosine giữa các nhãn huấn luyện với các cụm \emph{khác} cụm của chính nó ($\gamma_{95} = 0{,}7314$ cho \texttt{industry} và $0{,}6573$ cho \texttt{department}). Khi gặp nhãn hiếm hoặc mới, nếu $\max_m \mathbf{v}^\top \mathbf{c}_m \ge \gamma_{95}$, nhãn được gán vào cụm gần nhất thay vì rơi vào \texttt{\_\_OTHER\_\_}. Trong thí nghiệm minh họa trước đó trên Fold~1, cơ chế này đã cứu thành công \textbf{124 nhãn \texttt{department}} và \textbf{23 nhãn \texttt{industry}} hiếm/mới (Bảng~\ref{tab:ft_examples}).
@@ -594,7 +612,6 @@ Khi tách thêm theo hồ sơ công ty, AP giảm 0,1792 và Recall giảm 20,49
 
 \section{So sánh 7 mô hình trên cùng đặc trưng FT-Cluster}
 \label{sec:model_cmp}
-\subsection{Thiết lập so sánh}
 Nhóm chạy lại hai kịch bản 5 fold trên 14.150 tin huấn luyện. Trong mỗi fold, sáu mô hình đơn dùng chung ma trận đặc trưng C học từ phần huấn luyện. Blend kết hợp chính các dự đoán của LightGBM, LinearSVC đã hiệu chuẩn và Random Forest theo tỷ trọng 50/30/20. Ba thành phần này đều dùng trọng số lớp cân bằng.
 
 AP và ROC-AUC là trung bình của năm fold. Để so sánh hai ngưỡng trên cùng cơ sở, nhóm tính F1 trên toàn bộ dự đoán ngoài fold (OOF) của Group-Desc. Ngưỡng tối ưu của mỗi mô hình được chọn và đo trên cùng tập OOF nên F1 sau chọn ngưỡng có thể lạc quan. Tập test không tham gia phép so sánh này.
@@ -671,35 +688,6 @@ Trên Group-Desc, Blend đạt AP 0,8813, hơn LightGBM 0,0084. Tại ngưỡng 
 Khi tách thêm theo hồ sơ, LinearSVC đã hiệu chuẩn dẫn đầu về AP với 0,7072, tiếp theo là Blend với 0,7018. Chênh lệch 0,0054 nhỏ so với độ dao động giữa các fold. Ở ngưỡng 0,5, Blend vẫn đạt F1 trung bình cao nhất trong kịch bản này (0,6665).
 
 Mục 6.2 và kết quả trên test giữ nguyên lần chạy tạo ra mô hình đã lưu. Mục 6.3 dùng lần chạy đối chứng riêng. FastText được huấn luyện lại với bốn luồng trong mỗi fold nên biểu diễn học được có thể dao động nhẹ giữa hai lần chạy.
-\subsection{Đối chiếu các nhánh tiền xử lý trong khảo sát trước}
-Bảng sau giữ lại số liệu lịch sử để tham khảo. Các cấu hình khác nhau về cách cân bằng lớp và biểu diễn văn bản.
-Bảng~\ref{tab:pipe_cmp} tổng hợp các biến thể dùng FastText và nhóm danh mục trên tập \texttt{train.csv}.
-
-\begin{table}[H]
-\centering
-\caption{Đối chiếu hiệu năng giữa 4 nhánh Pipeline trên cùng tập huấn luyện (5-Fold Group CV).}
-\label{tab:pipe_cmp}
-\footnotesize
-\renewcommand{\arraystretch}{1.18}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}l r c c c c c@{}}
-\toprule
-\textbf{Nhánh Pipeline} & \textbf{Số cột} & \textbf{SVM (Desc)} & \textbf{RF (Desc)} & \textbf{LGBM (Desc)} & \textbf{Blend (Desc)} & \textbf{Blend (Profile)} \\
-\midrule
-FastText + Cluster (đối chứng) & 23.629 & 0,8531 & 0,8128 & --- & --- & --- \\
-OHE gốc + \texttt{dept\_macro} (0 embedding) & 23.734 & \textbf{0,8675} & 0,8762 & 0,8836 & \textbf{0,9018} & 0,7152 \\
-\texttt{FT-Hybrid} (FastText + giữ OHE gốc) & 23.741 & 0,8604 & 0,8722 & \textbf{0,8872} & 0,8987 & \textbf{0,7252} \\
-\rowcolor{RowAlt}
-\textbf{\texttt{FT-Cluster} (bản khảo sát)} & \textbf{23.624} & 0,8542 & \textbf{0,8766} & 0,8869 & 0,8987 & 0,7227 \\
-\bottomrule
-\end{tabular}}
-\end{table}
-
-Các nhánh khác nhau cả về biểu diễn lẫn cách cân bằng lớp, nên chênh lệch AP không thể quy riêng cho FastText.
-
-
-
-
 
 \section{Đánh giá một lần cuối trên Hold-out \texttt{test.csv}}
 Nhóm huấn luyện tổ hợp C trên 14.150 tin với 23.626 đặc trưng và ngưỡng OOF 0,5011. Trong 3.576 tin kiểm thử, mô hình phân loại đúng 3.391 tin thật và 155 tin giả.
@@ -796,6 +784,36 @@ Hồ sơ mới chưa gặp     & 118   & 2   & 0   & 2  & 0 & 0,00\% \\
 \item Các kết quả mô tả lần chạy đã lưu. SHAP giải thích điểm của LightGBM, không cho phép kết luận quan hệ nhân quả cho toàn bộ tổ hợp.
 \end{enumerate}
 \end{warnbox}
+
+% ==================== CHƯƠNG 7: KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN ====================
+\chapter{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+
+\section{Tổng kết các kết quả đạt được}
+Báo cáo đã xây dựng và kiểm chứng một quy trình học máy hoàn chỉnh, hoàn toàn ngoại tuyến nhằm phát hiện tin tuyển dụng lừa đảo trực tuyến trên bộ dữ liệu EMSCAD nguyên gốc (17.880 tin, 18 trường), với bốn kết quả chính:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Tiền xử lý chống rò rỉ gắn chặt với bằng chứng EDA:} Nhóm đã nhận diện và loại bỏ hoàn toàn cột rò rỉ nhãn \texttt{in\_balanced\_dataset}, chỉ khử trùng lặp trên tập huấn luyện (\texttt{train\_clean}: 14.150 tin) và giữ nguyên tập kiểm thử (\texttt{test\_clean}: 3.576 tin). Mọi quy tắc bảo toàn dữ liệu thiếu (\texttt{\_\_MISSING\_\_} và 4 cờ \texttt{*\_missing}), cứu mã ẩn danh \texttt{MASKURL/MASKEMAIL/MASKPHONE} trước khi bóc HTML, trích xuất 5 cờ định dạng địa điểm, 9 đặc trưng cấu trúc HTML/cách viết và 12 cờ tương tác đa cột đều xuất phát trực tiếp từ các quan sát thực nghiệm trên tập huấn luyện.
+  \item \textbf{Đề xuất pipeline \texttt{FT-Cluster} kết hợp FastText tự huấn luyện:} Giải quyết hiệu quả bài toán danh mục dữ liệu hiếm cho hai cột khó \texttt{industry} (16 cụm) và \texttt{department} (14 cụm) bằng phân cụm phân cấp theo bối cảnh đồng xuất hiện kết hợp cơ chế gán cụm ngữ nghĩa ngưỡng P95 từ mô hình FastText tự huấn luyện trong từng fold. Cùng với 6 đặc trưng tương đồng ngữ nghĩa và 5 bộ TF-IDF tách trường, ma trận đặc trưng đầu vào được nén gọn ở 23.626 chiều thưa \texttt{float32} mà không phụ thuộc mô hình tiền huấn luyện ngoài.
+  \item \textbf{Kiểm chứng thực nghiệm chặt chẽ qua Ablation Study và 2 kịch bản Group CV:} Hai bộ đối chứng trên Linear SVM và Random Forest khẳng định vai trò chủ đạo của TF-IDF tách trường kết hợp cờ EDA/HTML/tương tác và chiến lược trọng số lớp cân bằng. Trong so sánh 7 mô hình trên cùng đặc trưng \texttt{FT-Cluster}, tổ hợp \textbf{Soft-Voting Blend} (50\% LightGBM + 30\% LinearSVC hiệu chuẩn + 20\% Random Forest) đạt \textbf{AP = 0,8815 $\pm$ 0,0346} (\textbf{F1@0,5 = 0,8119}) trên \texttt{Group-Desc} và \textbf{AP = 0,7023 $\pm$ 0,1262} trên \texttt{Group-Desc+Profile}.
+  \item \textbf{Hiệu năng cao trên tập kiểm thử độc lập và phân tích lỗi minh bạch:} Khi đánh giá một lần cuối trên 3.576 tin kiểm thử (173 tin giả) tại ngưỡng cố định $\tau = 0{,}5011$, mô hình tổ hợp phát hiện đúng \textbf{155/173 tin giả} và chỉ báo nhầm \textbf{12 tin thật}, đạt \textbf{Precision 92,81\%}, \textbf{Recall 89,60\%} và \textbf{F1-score 91,18\%}. Trên 2.756 tin có mô tả hoàn toàn mới chưa từng gặp khi huấn luyện, mô hình vẫn duy trì Recall đạt 83,78\% (93/111).
+\end{enumerate}
+
+\section{Hạn chế hiện tại}
+Quá trình kiểm định và phân tích lỗi cũng chỉ rõ bốn hạn chế chính:
+\begin{itemize}[leftmargin=1.5em, itemsep=0pt, topsep=1pt, parsep=1pt]
+  \item \textbf{Suy giảm trước hồ sơ công ty hoàn toàn mới:} Khi tách theo cả mô tả lẫn hồ sơ công ty (\texttt{Group-Desc+Profile}), AP giảm 0,1792 và Recall giảm 20,49 điểm phần trăm so với \texttt{Group-Desc}, cho thấy mô hình vẫn phụ thuộc nhiều vào hồ sơ đã gặp.
+  \item \textbf{Giao thoa giữa tin thật thiếu thông tin và tin giả viết chuyên nghiệp:} Phân tích SHAP cho thấy cả 12 ca báo nhầm (FP) đều thiếu hồ sơ (11/12 thiếu logo) với mô tả ngắn; ngược lại, 18 ca bỏ sót (FN) thường có câu hỏi sàng lọc hoặc mức lương và văn phong gần tin thật.
+  \item \textbf{Nguy cơ quá khớp từ 12 cờ tương tác đa cột:} Các cờ tương tác chọn thủ công theo ngưỡng tỷ lệ gian lận trên tập huấn luyện có khả năng gây quá khớp (\emph{overfitting}) vào đặc thù cục bộ (như \texttt{US\_TX} hay \texttt{Administrative}). Do giới hạn về kiến thức và thời gian, nhóm chưa EDA sâu và kiểm định độ ổn định riêng cho từng cờ.
+  \item \textbf{Cỡ mẫu phân tầng nhỏ và tính ngẫu nhiên của FastText:} Tập kiểm thử chỉ có 2 tin giả thuộc nhóm hồ sơ mới nên chưa đủ ước lượng ổn định Recall; đồng thời FastText đa luồng gây dao động nhẹ giữa các lần chạy.
+\end{itemize}
+
+\section{Hướng phát triển}
+Để khắc phục các hạn chế trên và hướng tới triển khai thực tế, nhóm đề xuất bốn hướng mở rộng:
+\begin{enumerate}[leftmargin=1.5em, itemsep=0pt, topsep=1pt, parsep=1pt]
+  \item \textbf{Kết hợp biểu diễn ngữ nghĩa sâu thích ứng miền:} Thử nghiệm các mô hình ngôn ngữ gọn nhẹ (DistilBERT, DeBERTa tinh chỉnh theo miền tuyển dụng) cùng TF-IDF và đặc trưng bảng để nhận diện tốt hơn tin giả viết chuyên nghiệp và hồ sơ mới.
+  \item \textbf{Cơ chế ra quyết định hai ngưỡng (\emph{Human-in-the-loop Triage}):} Do 8/12 ca báo nhầm nằm trong vùng $[0{,}4;\; 0{,}6]$, hệ thống thực tế có thể tự động chặn khi $\hat{p} \ge 0{,}6$ và chuyển vùng điểm xám cho kiểm duyệt viên để giảm báo nhầm mà vẫn giữ Recall cao.
+  \item \textbf{Cố định tính tái lập và đánh giá theo thời gian:} Huấn luyện FastText đơn luồng với hạt giống cố định để triệt tiêu dao động, đồng thời kiểm định theo mốc thời gian (\emph{temporal split}) để đo khả năng chống chịu trước \emph{concept drift}.
+  \item \textbf{Tích hợp đặc trưng ngoài văn bản ở cấp nền tảng:} Bổ sung tín hiệu hành vi tài khoản đăng tin (tuổi tài khoản, tần suất đăng bài, độ uy tín tên miền email/website và lịch sử báo cáo) để nâng cao độ chính xác ngay cả khi kẻ gian sao chép nội dung doanh nghiệp uy tín.
+\end{enumerate}
 
 % ==================== TÀI LIỆU THAM KHẢO ====================
 \begin{thebibliography}{9}

@@ -383,7 +383,7 @@ draw_box(0.2, 1.55, 2.15, 2.35, "1. Dữ liệu đầu vào",
 ts_meta = metrics["ft_cluster_test"]
 # 3 parallel branches inside fold
 draw_box(2.95, 3.35, 3.35, 1.35, "2a. Phân cụm FT-Cluster (OHE)",
-         f"• Agglomerative (Cosine + Silhouette)\n  industry ({ts_meta['ind_clusters']} cụm) & dept ({ts_meta['dep_clusters']} cụm)\n• FastText tự train → Fallback P95\n• OHE gọn (~89 cột, Top 10 func/country)",
+         f"• Hierarchical (Cosine + Silhouette)\n  industry ({ts_meta['ind_clusters']} cụm) & dept ({ts_meta['dep_clusters']} cụm)\n• FastText tự train → Gán cụm P95\n• OHE gọn (~89 cột, Top 10 func/country)",
          "#FFF7ED", AMBER)
 
 draw_box(2.95, 1.80, 3.35, 1.32, "2b. Cờ hành vi, Độ dài & 6 sim_*",
@@ -406,7 +406,7 @@ draw_box(8.75, 1.35, 1.40, 2.70, "4. Blend",
 
 # Output + OOF Threshold
 draw_box(10.60, 1.55, 2.20, 2.35, "5. Quyết định & Đánh giá",
-         f"• Chọn ngưỡng tau tối ưu F1\n  CHỈ TRÊN OOF của Train\n  (tau = {ts_meta['oof_tau']:.4f})\n• Đánh giá 2 kịch bản CV:\n  Group-Desc & Desc+Profile\n• Chấm 1 lần trên Test",
+         "• Chọn ngưỡng tau tối ưu F1\n  CHỈ TRÊN OOF của Train\n  (tau = 0,5011)\n• Đánh giá 2 kịch bản CV:\n  Group-Desc & Desc+Profile\n• Chấm 1 lần trên Test",
          "#ECFDF5", TEAL)
 
 # Arrows

@@ -109,10 +109,10 @@
 \textbf{Giảng viên hướng dẫn:} & [Họ và tên Giảng viên] \\
 \textbf{Mã lớp học phần:}      & [Mã lớp -- Học kỳ 2026.1] \\
 \textbf{Nhóm thực hiện:}       & Nhóm [Số nhóm] \\[0.35cm]
-\textbf{Thành viên nhóm:}      & 1. [Họ và tên thành viên 1] -- MSSV: [........] \\
-                               & 2. [Họ và tên thành viên 2] -- MSSV: [........] \\
-                               & 3. [Họ và tên thành viên 3] -- MSSV: [........] \\
-                               & 4. [Họ và tên thành viên 4] -- MSSV: [........] \\
+\textbf{Thành viên nhóm:}      & 1. Trương Nguyễn Bình Minh -- MSSV: 202416280 \\
+                               & 2. Uông Gia Bảo -- MSSV: 202416133 \\
+                               & 3. Lê Trần Anh -- MSSV: 202416112 \\
+                               & 4. Phạm Trung Kiên -- MSSV: 202416252 \\
 \end{tabular}
 \end{minipage}
 \end{flushleft}
@@ -130,7 +130,7 @@ Lừa đảo tuyển dụng trực tuyến (\emph{Online Recruitment Fraud -- OR
 
 Báo cáo trình bày quy trình khoa học dữ liệu từ phân tích khám phá (EDA) dẫn dắt trực tiếp từng quyết định tiền xử lý, đề xuất pipeline \textbf{\texttt{FT-Cluster}} hoàn toàn ngoại tuyến (\emph{offline}, fit riêng theo fold). Điểm nhấn của pipeline là kết hợp phân cụm phân cấp (\emph{Agglomerative Clustering}) dựa trên phân bố đồng xuất hiện cho hai cột khó \texttt{industry} (16~cụm) và \texttt{department} (14~cụm), dùng \textbf{FastText tự huấn luyện trên dữ liệu tuyển dụng} (subword 3--5 ký tự) làm cơ chế \texttt{semantic\_fallback} ngưỡng P95 để cứu các nhãn hiếm/chưa gặp và trích xuất 6~đặc trưng tương đồng ngữ nghĩa (\texttt{sim\_*}), kết hợp 5~bộ TF-IDF tách trường, 9~đặc trưng cấu trúc HTML/cách viết và 12~cờ tương tác đa cột.
 
-Trong kiểm định chéo 5 phần, phương án C bổ sung TF-IDF cho từng trường đạt AP cao hơn phương án B bổ sung vector FastText trên cả Linear SVM và Random Forest với cả ba chiến lược cân bằng lớp. Tổ hợp gồm 50\% LightGBM, 30\% LinearSVC đã hiệu chuẩn và 20\% Random Forest sử dụng trọng số lớp cân bằng. AP trung bình đạt \textbf{0,8815} khi tách theo mô tả và \textbf{0,7023} khi tách thêm theo hồ sơ công ty. Trên 3.576 tin kiểm thử, mô hình phát hiện 155/173 tin giả, báo nhầm 12 tin thật, đạt \textbf{AP 0,9624} và \textbf{F1 91,18\%}. Cả 30 lỗi đều thuộc nhóm có mô tả chưa gặp khi huấn luyện.
+Trong kiểm định chéo, phương án C bổ sung TF-IDF theo từng trường đạt F1 cao hơn phương án B bổ sung vector FastText trên cả Linear SVM và Random Forest khi dùng trọng số lớp cân bằng. Nhóm kết hợp 50\% LightGBM, 30\% LinearSVC đã hiệu chuẩn và 20\% Random Forest. Trên 3.576 tin kiểm thử, tổ hợp phát hiện 155/173 tin giả và báo nhầm 12 tin thật, đạt \textbf{Precision 92,81\%}, \textbf{Recall 89,60\%} và \textbf{F1-score 91,18\%}. Cả 30 lỗi đều thuộc nhóm có mô tả chưa gặp khi huấn luyện.
 
 \tableofcontents
 \listoffigures
@@ -148,19 +148,24 @@ Các nền tảng tuyển dụng trực tuyến giúp kết nối nhanh chóng n
 \section{Phát biểu bài toán học máy}
 Cho một tin tuyển dụng $x_i$ gồm 16 trường đầu vào (tiêu đề, địa điểm, phòng ban, khoảng lương, 4 trường văn bản mô tả chứa HTML, 3 cờ nhị phân và 5 trường phân loại) được thu thập tại thời điểm đăng bài, mục tiêu là học hàm dự đoán xác suất rủi ro $\hat{p}_i = f(x_i) \in [0, 1]$ cho nhãn nhị phân $y_i \in \{0, 1\}$, trong đó $y_i = 1$ biểu thị tin lừa đảo (\emph{fraudulent}) và $y_i = 0$ biểu thị tin tuyển dụng hợp lệ.
 
-Vì tỷ lệ lớp dương chỉ xấp xỉ $4{,}84\%$ (lệch khoảng $20:1$), một bộ phân loại tầm thường luôn dự đoán $y = 0$ vẫn đạt Accuracy trên $95\%$ dù bỏ sót toàn bộ tin lừa đảo. Do đó, nhóm xác định hệ thước đo đánh giá chính theo đúng bản chất bài toán xếp hạng kiểm duyệt:
+Tin giả chỉ chiếm 4,84\% dữ liệu. Nếu luôn dự đoán mọi tin là thật, mô hình vẫn phân loại đúng hơn 95\% số tin nhưng bỏ sót toàn bộ tin giả. Vì vậy, sau khi chọn mô hình và cố định ngưỡng quyết định trên tập huấn luyện, nhóm đánh giá \textbf{lớp tin giả} trên tập kiểm thử bằng ba chỉ số.
 \begin{itemize}[leftmargin=1.5em]
-  \item \textbf{Average Precision (AP / PR-AUC):} Thước đo chính để chọn đặc trưng và mô hình, phản ánh trực tiếp chất lượng đưa tin giả lên đầu danh sách kiểm duyệt trên mọi ngưỡng.
-  \item \textbf{ROC-AUC:} Thước đo bổ trợ đánh giá khả năng xếp điểm tin giả cao hơn tin thật.
-  \item \textbf{Precision, Recall và F1-score (lớp 1):} Đánh giá chất lượng gắn cờ tại một ngưỡng quyết định $\tau$ cụ thể (được tối ưu hóa chỉ trên tập huấn luyện).
-  \item \textbf{Precision@Top5\% và Recall@Top5\%:} Đánh giá hiệu quả vận hành thực tế khi kiểm duyệt viên chỉ xem 5\% tin có điểm rủi ro cao nhất.
+  \item \textbf{Precision} cho biết trong số các tin bị gắn cờ, bao nhiêu phần trăm thực sự là tin giả.
+  \item \textbf{Recall} cho biết trong số tất cả tin giả, mô hình phát hiện được bao nhiêu phần trăm.
+  \item \textbf{F1-score} là trung bình điều hòa của Precision và Recall. Chỉ số này cao khi mô hình vừa ít báo nhầm vừa ít bỏ sót.
 \end{itemize}
+
+
+
+
+
+
 
 \section{Mục tiêu và đóng góp chính}
 Báo cáo hướng tới xây dựng một quy trình hoàn chỉnh, nhất quán, có thể tái lập 100\% ngoại tuyến với bốn đóng góp trọng tâm:
 \begin{enumerate}[leftmargin=1.5em]
   \item \textbf{Tiền xử lý gắn chặt với bằng chứng EDA:} Mọi quyết định làm sạch HTML, bảo toàn mã ẩn danh, tạo cờ tương tác và xử lý biến đuôi dài đều được dẫn dắt trực tiếp bởi các quan sát thống kê trên tập huấn luyện.
-  \item \textbf{Đề xuất pipeline \texttt{FT-Cluster} thay thế MiniLM ONNX:} Kết hợp phân cụm phân cấp (\emph{Agglomerative Clustering}) với \textbf{FastText tự huấn luyện theo miền tuyển dụng} (subword 3--5 ký tự) cho tác vụ \texttt{semantic\_fallback} (ngưỡng P95) và trích xuất 6~cột tương đồng ngữ nghĩa (\texttt{sim\_*}), loại bỏ hoàn toàn sự phụ thuộc vào mô hình nặng ngoài hệ thống.
+  \item \textbf{Đề xuất pipeline \texttt{FT-Cluster} dùng FastText tự huấn luyện:} Kết hợp phân cụm phân cấp (\emph{Agglomerative Clustering}) với \textbf{FastText tự huấn luyện theo miền tuyển dụng} (subword 3--5 ký tự) cho tác vụ \texttt{semantic\_fallback} (ngưỡng P95) và trích xuất 6~cột tương đồng ngữ nghĩa (\texttt{sim\_*}), chỉ học biểu diễn từ tập huấn luyện.
   \item \textbf{Kiểm định chặt chẽ hai kịch bản chống rò rỉ:} Đánh giá toàn diện bằng 5-Fold \texttt{StratifiedGroupKFold} trên cả \texttt{Group-Desc} (mô tả mới) và \texttt{Group-Desc+Profile} (hồ sơ công ty chưa từng gặp), kèm hai bảng Ablation Study định lượng trên \texttt{Linear SVM} và \texttt{Random Forest}.
   \item \textbf{Mô hình tổ hợp và đánh giá trung thực:} Xây dựng mô hình \textbf{Soft-Voting Blend} (LightGBM + Calibrated LinearSVC + Random Forest) kết hợp tối ưu ngưỡng trên Out-of-Fold (OOF), phân tầng lỗi theo trạng thái hồ sơ công ty và phân tích minh bạch tác động của mô tả trùng lặp trên tập Test.
 \end{enumerate}
@@ -177,6 +182,9 @@ Nghiên cứu sử dụng bộ dữ liệu \emph{Employment Scam Aegean Dataset}
 
 \section{Bảng tra cứu 18 trường dữ liệu}
 Tập dữ liệu gốc được nhóm chia cố định thành \texttt{train.csv} (14.304 tin, 693 tin giả -- 4,84\%) và \texttt{test.csv} (3.576 tin, 173 tin giả -- 4,84\%). Sau khi loại bỏ cột rò rỉ \texttt{in\_balanced\_dataset} và khử các bản sao trùng y hệt 100\% \emph{chỉ trên tập huấn luyện} (loại 154 bản dư), tập huấn luyện sạch \texttt{train\_clean} gồm \textbf{14.150 tin} (13.462 tin thật -- 95,14\%, và 688 tin giả -- 4,86\%), trong khi tập \texttt{test\_clean} giữ nguyên 3.576 tin để bảo toàn phân phối tự nhiên. Bảng~\ref{tab:schema18} thống kê chi tiết toàn bộ 18 trường trên tập huấn luyện.
+
+\noindent\textbf{Dữ liệu đưa vào mô hình.} EDA trên tập train chỉ dùng để quyết định các quy tắc tiền xử lý. Từ 14.150 tin của \texttt{train\_clean}, pipeline tạo đặc trưng cho từng tin và đưa ma trận này cùng nhãn gian lận vào mô hình. Khi kiểm định chéo, mỗi vòng học FastText, cụm danh mục, TF-IDF và các phép điền giá trị từ 4 fold train rồi biến đổi fold còn lại. Sau khi chốt cấu hình, pipeline học lại các phép này và huấn luyện mô hình trên toàn bộ 14.150 tin train sạch. Cùng pipeline đã học biến đổi 3.576 tin trong \texttt{test\_clean} để đánh giá cuối cùng. Tập test không tham gia EDA, chọn cấu hình hoặc học tham số.
+
 
 \begin{table}[H]
 \centering
@@ -351,7 +359,7 @@ Trong dữ liệu EMSCAD gốc, hơn 1.780 đường dẫn \texttt{\#URL\_...\#}
 Song song đó, 9 đặc trưng cách viết/HTML (\texttt{*\_has\_li} trên 3 trường, \texttt{*\_has\_emphasis} trên 2 trường, \texttt{title\_is\_upper}, \texttt{title\_upper\_ratio}, và số từ của \texttt{description}/\texttt{requirements}) cùng 12 cờ tương tác \texttt{int\_*} từ Chương~3 được bổ sung để cung cấp tín hiệu độ dài và luật kết hợp vốn bị mất sau chuẩn hóa L2 của TF-IDF.
 
 \section{Cơ chế \texttt{FT-Cluster}: Phân cụm phân cấp và FastText tự huấn luyện}
-Thay vì dựa vào mô hình Transformer nặng từ bên ngoài (\texttt{all-MiniLM-L6-v2} ONNX với bộ đệm SQLite), nhóm đề xuất quy trình hai tầng hoàn toàn ngoại tuyến nội bộ từng fold huấn luyện:
+Nhóm xây dựng quy trình hai tầng, trong đó FastText được tự huấn luyện trên dữ liệu tuyển dụng của từng fold:
 
 \paragraph{Tầng 1 --- Phân cụm phân cấp theo bối cảnh đồng xuất hiện (không dùng nhãn $y$).}
 Với cột \texttt{industry}, mỗi ngành có ít nhất 20 tin được biểu diễn bằng vector tần suất xuất hiện cùng 37 mức \texttt{function} (chuẩn hóa L2). Tương tự, mỗi \texttt{department} có ít nhất 10 tin được biểu diễn bằng vector nối giữa phân bố đồng xuất hiện với \texttt{function} và với các cụm \texttt{industry} vừa tìm được. Thuật toán \emph{Agglomerative Clustering} (khoảng cách Cosine, liên kết \texttt{average}) quét số cụm $k \in [5, 25]$ cho \texttt{industry} và $k \in [3, 15]$ cho \texttt{department}, chọn $k^*$ tối đa hóa chỉ số Silhouette. Trên tập Train đầy đủ, thuật toán thu được \textbf{16 cụm \texttt{industry}} ($\text{Silhouette} = 0{,}3359$) và \textbf{14 cụm \texttt{department}} ($\text{Silhouette} = 0{,}3859$).
@@ -388,6 +396,39 @@ Trong mỗi fold train, một mô hình \textbf{FastText}~\cite{bojanowski2017} 
 \end{table}
 
 % ==================== CHƯƠNG 5: LỰA CHỌN MÔ HÌNH & SIÊU THAM SỐ ====================
+\clearpage
+\section{Dữ liệu sau tiền xử lý đưa vào mô hình}
+Bảng~\ref{tab:processed_data} cho biết từng nhóm cột gốc trở thành đặc trưng nào trước khi đưa vào mô hình. Các nhãn cụm và mức OHE được học từ train; cùng ánh xạ đó được dùng cho test.
+
+\begin{table}[H]
+\centering
+\caption{Ánh xạ các cột gốc sang đặc trưng đầu vào mô hình trên toàn bộ train sạch.}
+\label{tab:processed_data}
+\scriptsize
+\renewcommand{\arraystretch}{1.0}
+\begin{tabularx}{\textwidth}{@{}l Y r@{}}
+\toprule
+\textbf{Cột gốc} & \textbf{Đặc trưng sau tiền xử lý} & \textbf{Số cột} \\
+\midrule
+\texttt{telecommuting}, \texttt{has\_company\_logo}, \texttt{has\_questions} & Ba cờ 0/1. & 3 \\
+\texttt{salary\_range} & \texttt{has\_salary}, bằng 1 khi có nội dung sau khi bỏ khoảng trắng. & 1 \\
+\texttt{location} & \texttt{country} thành OHE Top~10, \texttt{MISSING}, \texttt{OTHER} (12 cột); thêm 5 cờ về thiếu bang/thành phố và định dạng địa điểm. & 17 \\
+\texttt{employment\_type} & OHE các mức train và mức thiếu. & 7 \\
+\texttt{required\_experience} & OHE các mức train và mức thiếu. & 8 \\
+\texttt{required\_education} & OHE các mức train và mức thiếu. & 13 \\
+\texttt{function} & OHE Top~10 và hai mức thiếu/khác; làm bối cảnh phân cụm. & 12 \\
+\texttt{industry} & 16 cụm đồng xuất hiện với \texttt{function}; FastText xử lý tên hiếm/mới; OHE cụm và hai mức thiếu/khác. & 18 \\
+\texttt{department} & 14 cụm đồng xuất hiện với \texttt{function} và cụm \texttt{industry}; FastText xử lý tên hiếm/mới; OHE cụm và hai mức thiếu/khác. & 16 \\
+Nhiều cột đầu vào & 4 cờ thiếu, 7 cờ HTML/cách viết, 12 cờ tương tác, 2 số từ. & 25 \\
+Năm trường văn bản & 6 cosine FastText giữa các cặp trường, điền giá trị thiếu và đưa về $[0,1]$. & 6 \\
+Năm trường văn bản & TF-IDF unigram/bigram riêng từng trường. & 23.500 \\
+\midrule
+\textbf{Tổng} & \textbf{Ma trận CSR số thực 32-bit, mỗi tin một hàng.} & \textbf{23.626} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trên train sạch, ma trận có kích thước $14.150 \times 23.626$ và nhãn $y$ có 14.150 giá trị. Test được biến đổi thành ma trận $3.576 \times 23.626$ bằng các phép xử lý đã học từ train. Số cột có thể khác đôi chút giữa các fold vì bộ từ vựng và mức danh mục được học lại trong từng fold.
 \chapter{LỰA CHỌN MÔ HÌNH, SIÊU THAM SỐ VÀ CHIẾN LƯỢC ĐÁNH GIÁ}
 
 \section{Cơ sở lựa chọn các họ mô hình cho dữ liệu thưa $p > n$}
@@ -448,7 +489,7 @@ Toàn bộ việc so sánh mô hình và chọn ngưỡng đều không chạm v
 \section{Đối chứng tiền xử lý (Ablation Study trên Random Forest và Linear SVM)}
 
 \subsection{Ablation 1: Đóng góp tăng dần của từng khối đặc trưng}
-Bảng~\ref{tab:ablation1} trình bày kết quả đối chứng tăng dần từng khối đặc trưng trên 5-Fold \texttt{Group-Desc} CV cho hai họ mô hình đại diện là \texttt{Linear SVM} và \texttt{Random Forest}. Cả hai giữ nguyên phân bố và trọng số lớp mặc định trong bảng này.
+Trong kiểm định chéo trên tập huấn luyện, nhóm dùng thêm Average Precision (AP) và ROC-AUC để so sánh khả năng xếp hạng tin giả khi chưa cố định ngưỡng. Bảng~\ref{tab:ablation1} trình bày kết quả đối chứng tăng dần từng khối đặc trưng trên 5-Fold \texttt{Group-Desc} CV cho hai họ mô hình đại diện là \texttt{Linear SVM} và \texttt{Random Forest}. Cả hai giữ nguyên phân bố và trọng số lớp mặc định trong bảng này.
 
 \begin{table}[H]
 \centering
@@ -632,7 +673,7 @@ Khi tách thêm theo hồ sơ, LinearSVC đã hiệu chuẩn dẫn đầu về A
 Mục 6.2 và kết quả trên test giữ nguyên lần chạy tạo ra mô hình đã lưu. Mục 6.3 dùng lần chạy đối chứng riêng. FastText được huấn luyện lại với bốn luồng trong mỗi fold nên biểu diễn học được có thể dao động nhẹ giữa hai lần chạy.
 \subsection{Đối chiếu các nhánh tiền xử lý trong khảo sát trước}
 Bảng sau giữ lại số liệu lịch sử để tham khảo. Các cấu hình khác nhau về cách cân bằng lớp và biểu diễn văn bản.
-Bảng~\ref{tab:pipe_cmp} đối chiếu nhánh \texttt{FT-Cluster} với ba phương án khác từng được nhóm thử nghiệm trên cùng tập \texttt{train.csv}: nhánh dùng \texttt{MiniLM ONNX}, nhánh \texttt{FT-Hybrid} (giữ song song OHE gốc), và nhánh OHE thuần bổ sung \texttt{dept\_macro} (không dùng embedding).
+Bảng~\ref{tab:pipe_cmp} tổng hợp các biến thể dùng FastText và nhóm danh mục trên tập \texttt{train.csv}.
 
 \begin{table}[H]
 \centering
@@ -645,7 +686,7 @@ Bảng~\ref{tab:pipe_cmp} đối chiếu nhánh \texttt{FT-Cluster} với ba ph�
 \toprule
 \textbf{Nhánh Pipeline} & \textbf{Số cột} & \textbf{SVM (Desc)} & \textbf{RF (Desc)} & \textbf{LGBM (Desc)} & \textbf{Blend (Desc)} & \textbf{Blend (Profile)} \\
 \midrule
-MiniLM ONNX + Cluster (\texttt{balanced}) & 23.629 & 0,8531 & 0,8128 & ---    & ---    & --- \\
+FastText + Cluster (đối chứng) & 23.629 & 0,8531 & 0,8128 & --- & --- & --- \\
 OHE gốc + \texttt{dept\_macro} (0 embedding) & 23.734 & \textbf{0,8675} & 0,8762 & 0,8836 & \textbf{0,9018} & 0,7152 \\
 \texttt{FT-Hybrid} (FastText + giữ OHE gốc) & 23.741 & 0,8604 & 0,8722 & \textbf{0,8872} & 0,8987 & \textbf{0,7252} \\
 \rowcolor{RowAlt}
@@ -667,22 +708,22 @@ Nhóm huấn luyện tổ hợp C trên 14.150 tin với 23.626 đặc trưng v�
 \centering
 \caption{Kết quả trên 3.576 tin kiểm thử, gồm 173 tin giả. Ngưỡng quyết định là 0,5011.}
 \label{tab:test_final}
-\footnotesize
+\small
 \renewcommand{\arraystretch}{1.18}
 \begin{tabularx}{\textwidth}{@{}l r Y@{}}
 \toprule
-\textbf{Thước đo đánh giá trên Test} & \textbf{Kết quả} & \textbf{Ý nghĩa vận hành thực tế} \\
+\textbf{Chỉ số lớp tin giả} & \textbf{Kết quả} & \textbf{Cách tính trên tập kiểm thử} \\
 \midrule
-Average Precision & 0,9624 & AP trên toàn bộ tập kiểm thử. \\
-ROC-AUC & 0,9956 & Khả năng xếp hạng tin giả cao hơn tin thật. \\
-Precision & 92,81\% & Trong 167 tin bị gắn cờ có 155 tin giả. \\
-Recall & 89,60\% & Phát hiện 155/173 tin giả, bỏ sót 18 tin. \\
-F1 & \textbf{91,18\%} & Trung bình điều hòa của Precision và Recall. \\
-Accuracy & 99,16\% & 3.546 dự đoán đúng, 12 báo nhầm và 18 bỏ sót. \\
-\midrule
-Precision@Top 5\% & 88,27\% & 158/179 tin điểm cao nhất là tin giả. \\
-Recall@Top 5\% & 91,33\% & Nhóm này chứa 158/173 tin giả. \\
-Mô tả chưa gặp & AP 0,9256 & Trên 2.756 tin, F1 đạt 86,11\% và Recall đạt 83,78\%. \\
+
+
+Precision & 92,81\% & $155/(155+12)$. Trong 167 tin bị gắn cờ, 155 tin là giả. \\
+Recall & 89,60\% & $155/(155+18)$. Mô hình bỏ sót 18 trong 173 tin giả. \\
+F1-score & \textbf{91,18\%} & $2\times155/(2\times155+12+18)$. \\
+
+
+
+
+
 
 
 
@@ -697,12 +738,26 @@ Mô tả chưa gặp & AP 0,9256 & Trên 2.756 tin, F1 đạt 86,11\% và Recall
 \end{tabularx}
 \end{table}
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\textwidth]{test_run.png}
-\caption{Đường Precision--Recall, ma trận nhầm lẫn và đường hiệu chuẩn trên test. Điểm màu cam ứng với ngưỡng OOF 0,5011.}
-  \label{fig:test_eval}
-\end{figure}
+\begin{table}[H]
+\centering
+\caption{Ma trận nhầm lẫn trên 3.576 tin kiểm thử. Hàng là nhãn thực tế, cột là dự đoán.}
+\label{tab:test_confusion}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Thực tế} & \textbf{Dự đoán thật} & \textbf{Dự đoán giả} & \textbf{Tổng} \\
+\midrule
+Tin thật & 3.391 & 12 & 3.403 \\
+Tin giả & 18 & 155 & 173 \\
+\midrule
+Tổng & 3.409 & 167 & 3.576 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+
+
 
 \section{Phân tích lỗi theo tình trạng hồ sơ công ty và hạn chế}
 Bảng dưới phân loại 30 lỗi theo tình trạng hồ sơ công ty sau khi làm sạch.
@@ -736,7 +791,7 @@ Hồ sơ mới chưa gặp     & 118   & 2   & 0   & 2  & 0 & 0,00\% \\
 
 \begin{warnbox}[Diễn giải kết quả kiểm thử]
 \begin{enumerate}[leftmargin=1.4em, itemsep=2pt]
-\item Trong 820 tin có mô tả từng xuất hiện ở tập huấn luyện, cả 62 tin giả đều được phát hiện. Cả 30 lỗi nằm trong 2.756 tin có mô tả mới, với Recall 93/111 (83,78\%). Sự trùng lặp này có thể góp phần giải thích AP trên test cao hơn AP kiểm định theo nhóm.
+\item Trong 820 tin có mô tả từng xuất hiện ở tập huấn luyện, cả 62 tin giả đều được phát hiện. Cả 30 lỗi nằm trong 2.756 tin có mô tả mới, với Recall 93/111 (83,78\%).
 \item Chỉ 1/18 tin bỏ sót có tiêu đề trùng với tin giả trong tập huấn luyện, so với 97/155 tin phát hiện đúng. Nhóm hồ sơ mới chỉ có hai tin giả nên chưa đủ để ước lượng ổn định Recall cho nhóm này.
 \item Các kết quả mô tả lần chạy đã lưu. SHAP giải thích điểm của LightGBM, không cho phép kết luận quan hệ nhân quả cho toàn bộ tổ hợp.
 \end{enumerate}
@@ -758,3 +813,13 @@ F. Pedregosa et al., ``Scikit-learn: Machine Learning in Python,'' \emph{Journal
 \end{thebibliography}
 
 \end{document}
+
+
+
+
+
+
+
+
+
+

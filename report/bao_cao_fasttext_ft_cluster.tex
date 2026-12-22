@@ -689,6 +689,41 @@ Khi tách thêm theo hồ sơ, LinearSVC đã hiệu chuẩn dẫn đầu về A
 
 Mục 6.2 và kết quả trên test giữ nguyên lần chạy tạo ra mô hình đã lưu. Mục 6.3 dùng lần chạy đối chứng riêng. FastText được huấn luyện lại với bốn luồng trong mỗi fold nên biểu diễn học được có thể dao động nhẹ giữa hai lần chạy.
 
+\subsection{Cơ sở lựa chọn bộ ba mô hình và đối chứng trọng số tổ hợp}
+Với đặc thù ma trận đầu vào cực thưa $p = 23.626 > n = 14.150$ (độ thưa $98{,}42\%$), nhóm lựa chọn kết hợp ba mô hình đại diện cho ba cơ chế học bổ trợ nhau: \textbf{LightGBM} (tăng cường cây theo lá, dẫn đầu trên \texttt{Group-Desc} với AP $0{,}8729$), \textbf{LinearSVC hiệu chuẩn} (mô hình tuyến tính tối đa hóa lề kèm hiệu chuẩn sigmoid, dẫn đầu trên kịch bản \texttt{Group-Desc+Profile} với AP $0{,}7072$), và \textbf{Random Forest} (học song song nhiều cây quyết định nhằm giảm phương sai và làm mượt xác suất dự đoán). Nhóm không đưa Complement NB (hiệu năng thấp do vi phạm giả định độc lập có điều kiện) và Logistic Regression (cùng họ tuyến tính với LinearSVC nhưng kém hơn trên cả hai kịch bản) vào tổ hợp nhằm tránh suy giảm hoặc dư thừa tín hiệu. Bộ trọng số tròn giảm dần $(0{,}50,\; 0{,}30,\; 0{,}20)$ được sắp xếp theo thứ hạng năng lực dự đoán trên \texttt{Group-Desc}, đồng thời dành tỷ trọng đáng kể cho LinearSVC để củng cố khả năng tổng quát hóa sang hồ sơ công ty mới và tránh quá khớp trọng số vào tập OOF.
+
+Bảng~\ref{tab:blend_weights} đối chứng trực tiếp ba mô hình đơn lẻ với sáu phương án phối trọng số và tổ hợp khác nhau tính trên cùng tập dự đoán OOF của hai kịch bản 5-Fold Group CV.
+
+\begin{table}[H]
+\centering
+\caption{Đối chứng các mô hình đơn lẻ và các cấu hình trọng số tổ hợp trên hai kịch bản 5-Fold Group CV (cùng dự đoán OOF của Bảng~\ref{tab:models_cv}). In đậm giá trị cao nhất theo từng cột.}
+\label{tab:blend_weights}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+\multirow{2}{*}{\textbf{Cấu hình / Bộ trọng số (LGBM / SVM / RF)}} & \multicolumn{3}{c}{\textbf{Group-Desc (5-Fold)}} & \multicolumn{2}{c}{\textbf{Group-Desc+Profile (5-Fold)}} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-6}
+ & \textbf{AP $\pm$ std} & \textbf{F1@0,5} & \textbf{F1@$\tau$} & \textbf{AP $\pm$ std} & \textbf{F1@0,5} \\
+\midrule
+LightGBM đơn lẻ (1,00 / 0,00 / 0,00)               & 0,8729 $\pm$ 0,0442 & 0,8041 & 0,8041 & 0,6781 $\pm$ 0,1361 & 0,6579 \\
+LinearSVC hiệu chuẩn đơn lẻ (0,00 / 1,00 / 0,00)   & 0,8564 $\pm$ 0,0200 & 0,7637 & 0,7836 & 0,7072 $\pm$ 0,1217 & 0,6419 \\
+Random Forest đơn lẻ (0,00 / 0,00 / 1,00)          & 0,8222 $\pm$ 0,0412 & 0,7368 & 0,7379 & 0,6115 $\pm$ 0,1249 & 0,5593 \\
+\midrule
+Blend 2 mô hình (0,60 / 0,40 / 0,00)               & \textbf{0,8840} $\pm$ 0,0355 & 0,8042 & \textbf{0,8167} & 0,7076 $\pm$ 0,1289 & 0,6715 \\
+Blend đều 3 mô hình (0,33 / 0,33 / 0,34)           & 0,8803 $\pm$ 0,0327 & 0,8052 & 0,8128 & 0,7002 $\pm$ 0,1284 & 0,6636 \\
+\rowcolor{RowAlt}
+\textbf{Blend đề xuất (0,50 / 0,30 / 0,20)}        & 0,8813 $\pm$ 0,0349 & \textbf{0,8078} & 0,8141 & 0,7018 $\pm$ 0,1281 & \textbf{0,6739} \\
+Blend thiên Boosting (0,60 / 0,25 / 0,15)          & 0,8810 $\pm$ 0,0370 & 0,8077 & 0,8129 & 0,6995 $\pm$ 0,1294 & 0,6661 \\
+Blend thiên LinearSVC (0,30 / 0,50 / 0,20)         & 0,8817 $\pm$ 0,0292 & 0,7977 & 0,8100 & \textbf{0,7118} $\pm$ 0,1254 & 0,6599 \\
+Blend 4 mô hình (+ LR gốc: 0,45/0,25/0,15/0,15)    & 0,8824 $\pm$ 0,0335 & 0,8029 & 0,8146 & 0,7070 $\pm$ 0,1289 & 0,6636 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Kết quả Bảng~\ref{tab:blend_weights} khẳng định ba nhận định chính: (i) mọi cấu hình tổ hợp đều vượt trội cả ba mô hình đơn lẻ về AP và F1@$\tau$ trên \texttt{Group-Desc} cũng như F1@0,5 trên \texttt{Group-Desc+Profile}; (ii) giữa các bộ trọng số hợp lý quanh vùng đề xuất, AP biến động trong biên độ hẹp ($0{,}8803$--$0{,}8840$ trên \texttt{Group-Desc}), cho thấy tổ hợp ổn định và không phụ thuộc nhạy vào việc tinh chỉnh trọng số; và (iii) cấu hình tròn \textbf{(0,50 / 0,30 / 0,20)} đạt \textbf{F1@0,5 gộp cao nhất đồng thời trên cả hai kịch bản} ($0{,}8078$ và $0{,}6739$), trong khi bổ sung thêm Logistic Regression (4 mô hình) làm giảm F1@0,5 trên cả hai kịch bản do trùng lặp họ tuyến tính với LinearSVC.
+
 \section{Đánh giá một lần cuối trên Hold-out \texttt{test.csv}}
 Nhóm huấn luyện tổ hợp C trên 14.150 tin với 23.626 đặc trưng và ngưỡng OOF 0,5011. Trong 3.576 tin kiểm thử, mô hình phân loại đúng 3.391 tin thật và 155 tin giả.
 

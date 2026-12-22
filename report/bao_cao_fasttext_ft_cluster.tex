@@ -128,9 +128,9 @@
 
 Lừa đảo tuyển dụng trực tuyến (\emph{Online Recruitment Fraud -- ORF}) đang gia tăng mạnh trên các cổng việc làm, gây thiệt hại tài chính và rò rỉ dữ liệu cá nhân của ứng viên. Bài toán đặt ra ba thách thức học máy cốt lõi trên bộ dữ liệu EMSCAD (17.880 tin tuyển dụng, 18 trường): (i) \textbf{mất cân bằng lớp nghiêm trọng} (~20:1, tin giả chỉ chiếm 4,84\%); (ii) \textbf{dữ liệu đa phương thức nhiều nhiễu} gồm 5 trường văn bản còn nguyên thẻ HTML, các chuỗi địa điểm/lương dị thường và biến phân loại đuôi dài tới 1.070 nhãn; và (iii) \textbf{nguy cơ rò rỉ dữ liệu} từ cột chọn mẫu \texttt{in\_balanced\_dataset} cùng tỷ lệ lặp cao của mô tả công việc và hồ sơ công ty.
 
-Báo cáo trình bày quy trình khoa học dữ liệu từ phân tích khám phá (EDA) dẫn dắt trực tiếp từng quyết định tiền xử lý, đề xuất pipeline \textbf{\texttt{FT-Cluster}} hoàn toàn ngoại tuyến (\emph{offline}, 0~data leakage trong từng fold). Điểm nhấn của pipeline là kết hợp phân cụm phân cấp (\emph{Agglomerative Clustering}) dựa trên phân bố đồng xuất hiện cho hai cột khó \texttt{industry} (16~cụm) và \texttt{department} (14~cụm), dùng \textbf{FastText tự huấn luyện trên dữ liệu tuyển dụng} (subword 3--5 ký tự) làm cơ chế \texttt{semantic\_fallback} ngưỡng P95 để cứu các nhãn hiếm/chưa gặp và trích xuất 6~đặc trưng tương đồng ngữ nghĩa (\texttt{sim\_*}), kết hợp 5~bộ TF-IDF tách trường, 9~đặc trưng cấu trúc HTML/cách viết và 12~cờ tương tác đa cột.
+Báo cáo trình bày quy trình khoa học dữ liệu từ phân tích khám phá (EDA) dẫn dắt trực tiếp từng quyết định tiền xử lý, đề xuất pipeline \textbf{\texttt{FT-Cluster}} hoàn toàn ngoại tuyến (\emph{offline}, fit riêng theo fold). Điểm nhấn của pipeline là kết hợp phân cụm phân cấp (\emph{Agglomerative Clustering}) dựa trên phân bố đồng xuất hiện cho hai cột khó \texttt{industry} (16~cụm) và \texttt{department} (14~cụm), dùng \textbf{FastText tự huấn luyện trên dữ liệu tuyển dụng} (subword 3--5 ký tự) làm cơ chế \texttt{semantic\_fallback} ngưỡng P95 để cứu các nhãn hiếm/chưa gặp và trích xuất 6~đặc trưng tương đồng ngữ nghĩa (\texttt{sim\_*}), kết hợp 5~bộ TF-IDF tách trường, 9~đặc trưng cấu trúc HTML/cách viết và 12~cờ tương tác đa cột.
 
-Thực nghiệm đối chứng (Ablation Study) trên 5-Fold \texttt{StratifiedGroupKFold} khẳng định đóng góp tăng dần của từng khối đặc trưng và chứng minh TF-IDF tách trường vượt trội biểu diễn FastText dày đặc, đồng thời tối ưu ngưỡng OOF vượt trội so với ép \texttt{class\_weight='balanced'} trên Random Forest. Mô hình tốt nhất --- tổ hợp \textbf{Soft-Voting Blend (50\% LightGBM Sparse + 30\% Calibrated LinearSVC + 20\% Random Forest)} --- đạt \textbf{AP = 0,8987} (\textbf{OOF F1 = 0,8376}) trên kịch bản mô tả mới (\texttt{Group-Desc}) và \textbf{AP = 0,7227} trên kịch bản công ty/hồ sơ mới (\texttt{Group-Desc+Profile}), vượt trội cả nhánh dùng MiniLM ONNX lẫn nhánh OHE thuần. Khi đánh giá một lần cuối trên tập Hold-out \texttt{test.csv} (3.576 tin) tại ngưỡng cố định $\tau = 0{,}3042$, mô hình đạt \textbf{AP = 0,9728}, \textbf{ROC-AUC = 0,9972}, \textbf{Precision = 96,79\%}, \textbf{Recall = 87,28\%}, \textbf{F1 = 91,79\%} (chỉ báo nhầm 5/3.403 tin thật) và đạt \textbf{AP = 0,9417} trên 2.749 tin có mô tả hoàn toàn mới.
+Trong kiểm định chéo 5 phần, phương án C bổ sung TF-IDF cho từng trường đạt AP cao hơn phương án B bổ sung vector FastText trên cả Linear SVM và Random Forest với cả ba chiến lược cân bằng lớp. Tổ hợp gồm 50\% LightGBM, 30\% LinearSVC đã hiệu chuẩn và 20\% Random Forest sử dụng trọng số lớp cân bằng. AP trung bình đạt \textbf{0,8815} khi tách theo mô tả và \textbf{0,7023} khi tách thêm theo hồ sơ công ty. Trên 3.576 tin kiểm thử, mô hình phát hiện 155/173 tin giả, báo nhầm 12 tin thật, đạt \textbf{AP 0,9624} và \textbf{F1 91,18\%}. Cả 30 lỗi đều thuộc nhóm có mô tả chưa gặp khi huấn luyện.
 
 \tableofcontents
 \listoffigures
@@ -233,7 +233,7 @@ Hình~\ref{fig:imbalance} minh họa hai đặc điểm nền tảng của tập
 Hình~\ref{fig:leakage} phơi bày hai nguồn rò rỉ nguy hiểm nếu áp dụng quy trình học máy thông thường:
 \begin{itemize}[leftmargin=1.5em]
   \item \textbf{Rò rỉ trực tiếp từ \texttt{in\_balanced\_dataset}:} Trên tập \texttt{train.csv}, tỷ lệ tin giả ở nhóm \texttt{in\_balanced\_dataset = 't'} ($n = 727$) là \textbf{51,99\%}, cao gấp hơn 22 lần so với nhóm \texttt{'f'} (\textbf{2,32\%}). Đây là cờ đánh dấu tập con cân bằng được tạo ra \emph{sau khi biết nhãn} và hoàn toàn không tồn tại khi tin mới được đăng. Do đó cột này bắt buộc phải bị loại bỏ trước mọi bước xử lý.
-  \item \textbf{Lặp mô tả và lặp hồ sơ công ty:} Trên tập huấn luyện, \textbf{95,4\%} tin có hồ sơ công ty dùng lại một văn bản hồ sơ xuất hiện ở ít nhất hai tin, và \textbf{22,8\%} tin nằm trong các nhóm trùng nguyên văn mô tả công việc sau khi làm sạch HTML. Tương tự, do cặp \texttt{train.csv}/\texttt{test.csv} ban đầu được chia ngẫu nhiên theo tầng, có \textbf{23,1\%} tin ở \texttt{test.csv} trùng mô tả chuẩn hóa và \textbf{96,0\%} tin có hồ sơ đã gặp ở \texttt{train.csv}. Điều này tạo động lực trực tiếp để nhóm thiết kế \textbf{hai bộ 5-Fold \texttt{StratifiedGroupKFold}} nghiêm ngặt: \texttt{Group-Desc} (tách nhóm mô tả) và \texttt{Group-Desc+Profile} (tách thành phần liên thông cả mô tả lẫn hồ sơ công ty).
+  \item \textbf{Lặp mô tả và lặp hồ sơ công ty:} Trên tập huấn luyện, \textbf{95,4\%} tin có hồ sơ công ty dùng lại một văn bản hồ sơ xuất hiện ở ít nhất hai tin, và \textbf{22,8\%} tin nằm trong các nhóm trùng nguyên văn mô tả công việc sau khi làm sạch HTML. Tương tự, do cặp \texttt{train.csv}/\texttt{test.csv} ban đầu được chia ngẫu nhiên theo tầng, có \textbf{22,93\%} tin ở \texttt{test.csv} trùng mô tả chuẩn hóa và \textbf{95,99\%} tin có hồ sơ không rỗng sử dụng hồ sơ đã gặp ở \texttt{train.csv}. Điều này tạo động lực trực tiếp để nhóm thiết kế \textbf{hai bộ 5-Fold \texttt{StratifiedGroupKFold}} nghiêm ngặt: \texttt{Group-Desc} (tách nhóm mô tả) và \texttt{Group-Desc+Profile} (tách thành phần liên thông cả mô tả lẫn hồ sơ công ty).
 \end{itemize}
 
 \begin{figure}[H]
@@ -307,7 +307,7 @@ Hình~\ref{fig:pipeline} trình bày toàn bộ luồng biến đổi dữ liệ
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{fig5_pipeline_architecture.png}
-  \caption{Sơ đồ kiến trúc Pipeline \texttt{FT-Cluster} với FastText tự huấn luyện và Blend Ensemble, đảm bảo 0~data leakage trong toàn bộ quá trình kiểm định chéo.}
+  \caption{Sơ đồ kiến trúc Pipeline \texttt{FT-Cluster} với FastText tự huấn luyện và Blend Ensemble, học các phép biến đổi trên phần huấn luyện của từng fold.}
   \label{fig:pipeline}
 \end{figure}
 
@@ -357,10 +357,10 @@ Thay vì dựa vào mô hình Transformer nặng từ bên ngoài (\texttt{all-M
 Với cột \texttt{industry}, mỗi ngành có ít nhất 20 tin được biểu diễn bằng vector tần suất xuất hiện cùng 37 mức \texttt{function} (chuẩn hóa L2). Tương tự, mỗi \texttt{department} có ít nhất 10 tin được biểu diễn bằng vector nối giữa phân bố đồng xuất hiện với \texttt{function} và với các cụm \texttt{industry} vừa tìm được. Thuật toán \emph{Agglomerative Clustering} (khoảng cách Cosine, liên kết \texttt{average}) quét số cụm $k \in [5, 25]$ cho \texttt{industry} và $k \in [3, 15]$ cho \texttt{department}, chọn $k^*$ tối đa hóa chỉ số Silhouette. Trên tập Train đầy đủ, thuật toán thu được \textbf{16 cụm \texttt{industry}} ($\text{Silhouette} = 0{,}3359$) và \textbf{14 cụm \texttt{department}} ($\text{Silhouette} = 0{,}3859$).
 
 \paragraph{Tầng 2 --- FastText tự huấn luyện cho \texttt{semantic\_fallback} và 6 cột \texttt{sim\_*}.}
-Trong mỗi fold train, một mô hình \textbf{FastText}~\cite{bojanowski2017} (64 chiều, CBOW, subword $n$-gram ký tự từ 3 đến 5, \texttt{bucket=100.000}, 3~epoch) được huấn luyện trực tiếp trên kho ngữ liệu tuyển dụng của fold đó (gồm tiêu đề, tên các danh mục và 60 từ đầu mỗi trường văn bản dài). Nhờ cơ chế subword, FastText tự sinh được vector có nghĩa cho cả những từ viết tắt hoặc chưa từng xuất hiện (OOV).
+Trong mỗi fold train, một mô hình \textbf{FastText}~\cite{bojanowski2017} (64 chiều, CBOW, subword $n$-gram ký tự từ 3 đến 5, \texttt{bucket=100.000}, 3~epoch) được huấn luyện trực tiếp trên kho ngữ liệu tuyển dụng của fold đó (gồm tiêu đề, tên các danh mục và 80 từ đầu mỗi trường văn bản dài). Nhờ cơ chế subword, FastText tự sinh được vector có nghĩa cho cả những từ viết tắt hoặc chưa từng xuất hiện (OOV).
 \begin{itemize}[leftmargin=1.5em]
-  \item \textbf{Gán cụm fallback ngưỡng P95:} Vector của mỗi nhãn danh mục là trung bình có trọng số IDF của các từ thành phần (chuẩn hóa L2). Tâm mỗi cụm $\mathbf{c}_m$ là trung bình chuẩn hóa các nhãn thuộc cụm đó; ngưỡng chấp nhận $\gamma_{95}$ là phân vị thứ 95 của độ tương đồng cosine giữa các nhãn huấn luyện với các cụm \emph{khác} cụm của chính nó ($\gamma_{95} = 0{,}7272$ cho \texttt{industry} và $0{,}6561$ cho \texttt{department}). Khi gặp nhãn hiếm hoặc mới, nếu $\max_m \mathbf{v}^\top \mathbf{c}_m \ge \gamma_{95}$, nhãn được gán vào cụm gần nhất thay vì rơi vào \texttt{\_\_OTHER\_\_}. Trên Fold~1 kiểm định, cơ chế này đã cứu thành công \textbf{124 nhãn \texttt{department}} và \textbf{23 nhãn \texttt{industry}} hiếm/mới (Bảng~\ref{tab:ft_examples}).
-  \item \textbf{Tính nhanh 6 cột tương đồng ngữ nghĩa (\texttt{sim\_*}):} Với các văn bản dài, thay vì lặp từng từ bằng Python, nhóm nhân một phép ma trận thưa duy nhất $\mathbf{M} = \mathbf{X}_{\text{TF-IDF}} \mathbf{W}_{\text{FT}}$ rồi chuẩn hóa L2 để tính cosine cho 6 cặp (\texttt{profile--description}, \texttt{profile--requirements}, \texttt{title--requirements}, \texttt{description--requirements}, \texttt{title--profile}, \texttt{profile--benefits}), điền median nội bộ fold và biến đổi $(c+1)/2 \in [0,1]$ để tương thích với cả \texttt{ComplementNB}.
+  \item \textbf{Gán cụm fallback ngưỡng P95:} Vector của mỗi nhãn danh mục là trung bình có trọng số IDF của các từ thành phần (chuẩn hóa L2). Tâm mỗi cụm $\mathbf{c}_m$ là trung bình chuẩn hóa các nhãn thuộc cụm đó; ngưỡng chấp nhận $\gamma_{95}$ là phân vị thứ 95 của độ tương đồng cosine giữa các nhãn huấn luyện với các cụm \emph{khác} cụm của chính nó ($\gamma_{95} = 0{,}7314$ cho \texttt{industry} và $0{,}6573$ cho \texttt{department}). Khi gặp nhãn hiếm hoặc mới, nếu $\max_m \mathbf{v}^\top \mathbf{c}_m \ge \gamma_{95}$, nhãn được gán vào cụm gần nhất thay vì rơi vào \texttt{\_\_OTHER\_\_}. Trong thí nghiệm minh họa trước đó trên Fold~1, cơ chế này đã cứu thành công \textbf{124 nhãn \texttt{department}} và \textbf{23 nhãn \texttt{industry}} hiếm/mới (Bảng~\ref{tab:ft_examples}).
+\item \textbf{Sáu đặc trưng tương đồng.} Với các từ đã biết, nhóm nhân ma trận TF-IDF với ma trận vector FastText. Với từ ngoài từ vựng, nhóm cộng thêm vector suy ra từ chuỗi ký tự con, dùng TF dưới tuyến tính và IDF trung vị của tập huấn luyện trong fold. Nhóm chuẩn hóa L2 rồi tính cosine cho sáu cặp trường. Nếu một vector bằng 0, giá trị cosine được coi là thiếu và điền bằng trung vị của fold huấn luyện trước khi chuyển về $[0,1]$.
 \end{itemize}
 
 \begin{table}[H]
@@ -394,7 +394,7 @@ Trong mỗi fold train, một mô hình \textbf{FastText}~\cite{bojanowski2017} 
 Ma trận đầu vào sau tiền xử lý có 23.626 cột với độ thưa lên tới $98{,}42\%$ (trung bình mỗi tin tuyển dụng chỉ có khoảng 375 giá trị khác 0). Với cấu trúc $p > n$ cực thưa này, nhóm khảo sát 5 họ thuật toán đại diện cho các cơ chế học bổ trợ nhau, sau đó xây dựng mô hình tổ hợp \textbf{Soft-Voting Blend}:
 \begin{enumerate}[leftmargin=1.5em]
   \item \textbf{Logistic Regression (L2):} Mô hình cơ sở (\emph{baseline}) tuyến tính, hội tụ ổn định nhờ chính quy hóa L2 và dễ diễn giải trọng số từng từ khóa.
-  \item \textbf{Calibrated Linear SVM (\texttt{LinearSVC} + Sigmoid Calibration):} Cực kỳ mạnh trên không gian TF-IDF chiều cao nhờ nguyên lý tối đa hóa lề (\emph{maximum margin}); được bọc trong \texttt{CalibratedClassifierCV(cv=3, method='sigmoid')} để chuyển đổi điểm khoảng cách sang xác suất chuẩn hóa phục vụ ghép mô hình và chọn ngưỡng.
+\item \textbf{Linear SVM.} Nhóm hiệu chuẩn điểm của LinearSVC bằng hàm sigmoid trên ba fold nội bộ tách theo cùng quy tắc nhóm với vòng ngoài.
   \item \textbf{Complement Naive Bayes:} Biến thể Naive Bayes chuyên biệt cho bài toán phân loại văn bản mất cân bằng, làm mốc đối chứng nhanh.
   \item \textbf{Random Forest trên ma trận thưa:} Tập hợp các cây quyết định khai thác tương tác phi tuyến; mỗi nút chia chỉ lấy mẫu ngẫu nhiên $\sqrt{p} \approx 154$ đặc trưng nên chạy trực tiếp trên ma trận thưa mà không cần giảm chiều SVD gây mất từ khóa.
   \item \textbf{LightGBM trên ma trận thưa~\cite{ke2017}:} Gradient Boosted Decision Trees phát triển theo lá (\emph{leaf-wise}) kết hợp lấy mẫu cột mạnh (\texttt{colsample\_bytree=0.12}, \texttt{max\_bin=63}) để tận dụng đồng thời 23.500 đặc trưng TF-IDF lẫn các cờ hành vi/tương tác và 6 cột \texttt{sim\_*}.
@@ -405,7 +405,7 @@ Ma trận đầu vào sau tiền xử lý có 23.626 cột với độ thưa lê
 \end{enumerate}
 
 \section{Bảng tổng hợp siêu tham số}
-Bảng~\ref{tab:hyperparams} liệt kê đầy đủ siêu tham số cố định của toàn bộ các mô hình trong thực nghiệm nhằm đảm bảo khả năng tái lập.
+Bảng dưới trình bày cấu hình của tổ hợp và các mô hình đối chứng trong mục~\ref{sec:model_cmp}.
 
 \begin{table}[H]
 \centering
@@ -422,13 +422,13 @@ FastText tự huấn luyện & \texttt{vector\_size=64}, \texttt{window=5}, \tex
 Hierarchical Clustering & \texttt{AgglomerativeClustering(metric='cosine', linkage='average')}; \texttt{industry}: \texttt{min\_count=20}, $k \in [5,25]$; \texttt{department}: \texttt{min\_count=10}, $k \in [3,15]$; fallback P95. \\
 5 bộ TF-IDF tách trường & \texttt{max\_features=\{2500, 4000, 8000, 6000, 3000\}}, \texttt{ngram\_range=(1,2)}, \texttt{min\_df=3}, \texttt{sublinear\_tf=True}, \texttt{dtype=float32}. \\
 \rowcolor{RowAlt}
-Logistic Regression & Baseline cân bằng: \texttt{C=1.0, class\_weight='balanced', max\_iter=1000}; bản tối ưu: \texttt{C=3.0, max\_iter=1000}. \\
-Calibrated LinearSVC & \texttt{LinearSVC(C=0.5, max\_iter=5000, random\_state=42)} bọc trong \texttt{CalibratedClassifierCV(cv=3, method='sigmoid')}. \\
+Logistic Regression & $C=1$ với trọng số lớp cân bằng hoặc $C=3$ với trọng số mặc định. Cả hai dùng tối đa 1.000 vòng lặp. \\
+LinearSVC & $C=0{,}5$, tối đa 5.000 vòng lặp, hiệu chuẩn sigmoid trên 3 fold phân tầng theo nhóm. \\
 \rowcolor{RowAlt}
-Complement NB & Mặc định \texttt{ComplementNB(alpha=1.0)} trên ma trận đầu vào không âm. \\
-Random Forest & \texttt{n\_estimators=120}, \texttt{max\_features='sqrt'}, giữ phân bố gốc (không \texttt{class\_weight='balanced'}), \texttt{random\_state=42}. \\
+Complement NB & $\alpha=1$, dùng các đặc trưng không âm. \\
+Random Forest & 150 cây, \texttt{max\_features='sqrt'}, \texttt{random\_state=42}. \\
 \rowcolor{RowAlt}
-LightGBM (Sparse) & \texttt{n\_estimators=180}, \texttt{learning\_rate=0.06}, \texttt{num\_leaves=31}, \texttt{max\_bin=63}, \texttt{colsample\_bytree=0.12}, \texttt{subsample=0.8}, \texttt{min\_child\_samples=20}, \texttt{random\_state=42}. \\
+LightGBM & 220 cây, tốc độ học 0,05, 31 lá, \texttt{max\_bin=63}, \texttt{colsample\_bytree=0.12}, \texttt{subsample=0.8}, \texttt{min\_child\_samples=20}. \\
 Soft-Voting Blend & Trọng số cố định $(w_{\text{LGBM}}, w_{\text{SVM}}, w_{\text{RF}}) = (0{,}50,\; 0{,}30,\; 0{,}20)$; ngưỡng $\tau$ tối ưu F1 lớp 1 trên OOF tập Train. \\
 \bottomrule
 \end{tabularx}
@@ -437,9 +437,9 @@ Soft-Voting Blend & Trọng số cố định $(w_{\text{LGBM}}, w_{\text{SVM}},
 \section{Chiến lược kiểm định chéo hai kịch bản và tối ưu ngưỡng OOF}
 Toàn bộ việc so sánh mô hình và chọn ngưỡng đều không chạm vào \texttt{test.csv}:
 \begin{itemize}[leftmargin=1.5em]
-  \item \textbf{Kịch bản 1 (\texttt{Group-Desc}):} 5-Fold \texttt{StratifiedGroupKFold} gom theo 11.780 nhóm mô tả chuẩn hóa duy nhất. Không có tin trùng mô tả nào vừa nằm ở fold huấn luyện vừa nằm ở fold kiểm định.
-  \item \textbf{Kịch bản 2 (\texttt{Group-Desc+Profile}):} Dùng thuật toán Union-Find nối mọi cặp tin có chung mô tả \emph{hoặc} chung hồ sơ công ty không rỗng thành 3.939 thành phần liên thông rồi chia 5 fold. Đây là phép thử nghiêm ngặt nhất mô phỏng tình huống gặp \textbf{công ty/hồ sơ hoàn toàn mới}.
-  \item \textbf{Chọn ngưỡng trên Out-of-Fold (OOF):} Thay vì ép \texttt{class\_weight='balanced'} làm biến dạng xác suất của cây quyết định, ta giữ phân bố lớp tự nhiên khi huấn luyện để bảo toàn AP cao nhất, sau đó quét đường cong Precision--Recall trên vector dự đoán OOF của tập Train để chọn ngưỡng $\tau^* = \arg\max_{\tau} F_1(\tau)$ và cố định $\tau^*$ cho lần chấm duy nhất trên \texttt{test.csv}.
+  \item \textbf{Kịch bản 1 (\texttt{Group-Desc}):} 5-Fold \texttt{StratifiedGroupKFold} gom theo 11.795 nhóm mô tả chuẩn hóa duy nhất. Không có tin trùng mô tả nào vừa nằm ở fold huấn luyện vừa nằm ở fold kiểm định.
+  \item \textbf{Kịch bản 2 (\texttt{Group-Desc+Profile}):} Dùng thuật toán Union-Find nối mọi cặp tin có chung mô tả \emph{hoặc} chung hồ sơ công ty không rỗng thành 3.941 thành phần liên thông rồi chia 5 fold. Đây là phép thử nghiêm ngặt nhất mô phỏng tình huống gặp \textbf{công ty/hồ sơ hoàn toàn mới}.
+\item \textbf{Cân bằng lớp và chọn ngưỡng.} Cả ba mô hình dùng \texttt{class\_weight='balanced'}. Mỗi lần fit, trọng số lớp $c$ là $N/(2N_c)$. Nhóm chọn ngưỡng tối đa hóa F1 lớp tin giả từ dự đoán ngoài fold (OOF) của Group-Desc. Ngưỡng $\tau=0{,}5011$ được cố định trước khi đánh giá trên test.
 \end{itemize}
 
 % ==================== CHƯƠNG 6: KẾT QUẢ THỰC NGHIỆM ====================
@@ -448,7 +448,7 @@ Toàn bộ việc so sánh mô hình và chọn ngưỡng đều không chạm v
 \section{Đối chứng tiền xử lý (Ablation Study trên Random Forest và Linear SVM)}
 
 \subsection{Ablation 1: Đóng góp tăng dần của từng khối đặc trưng}
-Bảng~\ref{tab:ablation1} trình bày kết quả đối chứng tăng dần từng khối đặc trưng trên 5-Fold \texttt{Group-Desc} CV cho hai họ mô hình đại diện là \texttt{Linear SVM} và \texttt{Random Forest}.
+Bảng~\ref{tab:ablation1} trình bày kết quả đối chứng tăng dần từng khối đặc trưng trên 5-Fold \texttt{Group-Desc} CV cho hai họ mô hình đại diện là \texttt{Linear SVM} và \texttt{Random Forest}. Cả hai giữ nguyên phân bố và trọng số lớp mặc định trong bảng này.
 
 \begin{table}[H]
 \centering
@@ -459,32 +459,32 @@ Bảng~\ref{tab:ablation1} trình bày kết quả đối chứng tăng dần t�
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}l l r c c c c c@{}}
 \toprule
-\textbf{Mô hình} & \textbf{Giai đoạn đặc trưng} & \textbf{Số cột} & \textbf{AP $\pm$ std} & \textbf{ROC-AUC} & \textbf{Prec} & \textbf{Rec} & \textbf{$\Delta$ AP} \\
+\textbf{Mô hình} & \textbf{Giai đoạn đặc trưng} & \textbf{F1} & \textbf{AP $\pm$ std} & \textbf{ROC-AUC} & \textbf{Prec} & \textbf{Rec} & \textbf{$\Delta$ AP} \\
 \midrule
 \multirow{4}{*}{Linear SVM}
-  & 1. Metadata cơ bản (không Text)                 & 65     & 0,4196 $\pm$ 0,0201 & 0,8813 & 0,6988 & 0,1002 & +0,0000 \\
-  & 2. + 5 TF-IDF văn bản                           & 23.565 & 0,8476 $\pm$ 0,0475 & 0,9806 & 0,9110 & 0,6366 & +0,4280 \\
-  & 3. + Cờ EDA ($\ge$18\%), HTML \& Độ dài          & 23.586 & 0,8560 $\pm$ 0,0398 & 0,9814 & 0,9075 & 0,6541 & +0,4364 \\
-  & 4. Đầy đủ \texttt{FT-Cluster} (+ Cụm FT \& 6 \texttt{sim}) & 23.625 & \textbf{0,8569} $\pm$ 0,0361 & \textbf{0,9821} & 0,8897 & \textbf{0,6584} & \textbf{+0,4372} \\
+   &  1. Metadata cơ bản (không Text)                  & 0,1742 & 0,4280 $\pm$ 0,0783 & 0,8827 & 0,6858 & 0,1003 & 0,0000 \\
+   &  2. + 5 TF-IDF văn bản                            & 0,7573 & 0,8529 $\pm$ 0,0297 & 0,9816 & 0,9136 & 0,6481 & 0,4250 \\
+   &  3. + Cờ EDA ($\ge$18\%), HTML và độ dài & 0,7634 & 0,8624 $\pm$ 0,0246 & 0,9818 & 0,9018 & 0,6627 & 0,4344 \\
+   &  4. Đầy đủ \texttt{FT-Cluster} (+ cụm và 6 cosine) & 0,7584 & \textbf{0,8626} $\pm$ 0,0190 & 0,9840 & 0,8899 & 0,6612 & 0,4347 \\
 \midrule
 \multirow{4}{*}{Random Forest}
-  & 1. Metadata cơ bản (không Text)                 & 65     & 0,6428 $\pm$ 0,0283 & 0,9148 & 0,7791 & 0,4958 & +0,0000 \\
-  & 2. + 5 TF-IDF văn bản                           & 23.565 & 0,8657 $\pm$ 0,0477 & 0,9839 & 0,9652 & 0,4127 & +0,2229 \\
-  & 3. + Cờ EDA ($\ge$18\%), HTML \& Độ dài          & 23.586 & 0,8747 $\pm$ 0,0368 & \textbf{0,9865} & 0,9737 & 0,4419 & +0,2319 \\
-  & 4. Đầy đủ \texttt{FT-Cluster} (+ Cụm FT \& 6 \texttt{sim}) & 23.625 & \textbf{0,8761} $\pm$ 0,0364 & 0,9864 & \textbf{0,9746} & 0,4375 & \textbf{+0,2332} \\
+   &  1. Metadata cơ bản (không Text)                  & 0,5954 & 0,6330 $\pm$ 0,0338 & 0,9229 & 0,7692 & 0,4869 & 0,0000 \\
+   &  2. + 5 TF-IDF văn bản                            & 0,5909 & 0,8454 $\pm$ 0,0524 & 0,9794 & 0,9706 & 0,4259 & 0,2124 \\
+   &  3. + Cờ EDA ($\ge$18\%), HTML và độ dài & 0,5997 & 0,8689 $\pm$ 0,0344 & 0,9843 & 0,9708 & 0,4345 & 0,2358 \\
+   &  4. Đầy đủ \texttt{FT-Cluster} (+ cụm và 6 cosine) & 0,6253 & \textbf{0,8732} $\pm$ 0,0300 & 0,9847 & 0,9772 & 0,4621 & 0,2401 \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-\noindent\textbf{Nhận xét:} Cả hai mô hình đều ghi nhận sự cải thiện \textbf{đơn điệu tăng qua tất cả 4 mốc}:
+\noindent AP trung bình tăng qua bốn mốc ở cả hai mô hình.
 \begin{itemize}[leftmargin=1.5em]
-  \item Bổ sung 5 bộ TF-IDF tách trường tạo bước nhảy nền tảng ($+0{,}4280$ AP ở Linear SVM và $+0{,}2229$ AP ở Random Forest).
-  \item Chỉ với 21 cột gọn nhẹ từ Mốc~3 (12 cờ tương tác \texttt{int\_*} + 9 đặc trưng HTML/cách viết \& độ dài), AP tiếp tục tăng mạnh thêm \textbf{$+0{,}0084$} ở Linear SVM và \textbf{$+0{,}0090$} ở Random Forest, đồng thời độ lệch chuẩn giữa các fold giảm rõ rệt (từ $\sim 0{,}0475$ xuống $\sim 0{,}0368$).
-  \item Hoàn thiện Mốc~4 với cụm \texttt{FT-Cluster} (FastText fallback P95) và 6 cột \texttt{sim\_*} đưa cả hai mô hình lên đỉnh AP (\textbf{0,8569} ở SVM và \textbf{0,8761} ở RF) với độ ổn định cao nhất.
+\item TF-IDF tạo mức tăng AP lớn nhất, thêm 0,4250 ở Linear SVM và 0,2124 ở Random Forest.
+\item Các cờ tương tác, định dạng HTML, cách viết và độ dài giúp AP tăng thêm khoảng 0,0095 ở Linear SVM và 0,0235 ở Random Forest.
+\item Khi thêm cụm danh mục và sáu đặc trưng cosine, AP đạt 0,8626 và 0,8732. F1 của SVM giảm từ 0,7634 xuống 0,7584. Thí nghiệm này đánh giá chung hai khối bổ sung.
 \end{itemize}
 
 \subsection{Ablation 2: Biểu diễn văn bản $\times$ Chiến lược cân bằng lớp}
-Bảng~\ref{tab:ablation2} và Hình~\ref{fig:ablation} đối chứng 3 cách biểu diễn văn bản (\texttt{A: Không Text}, \texttt{B: FastText Dense 320 chiều}, \texttt{C: 5 TF-IDF}) kết hợp 3 chiến lược xử lý mất cân bằng (\texttt{original}, \texttt{balanced}, \texttt{ROS} -- lấy mẫu lặp lớp dương lên 25\% lớp âm).
+Phương án A gồm các đặc trưng chung, trong đó có phong cách viết, cụm danh mục và sáu độ tương đồng FastText. B bổ sung 320 chiều FastText vào A. C bổ sung tối đa 23.500 chiều TF-IDF vào A. Mỗi phương án được đánh giá với phân bố gốc (original), trọng số lớp cân bằng (balanced) và lấy mẫu lặp ngẫu nhiên tin giả (ROS) đến tỷ lệ khoảng một tin giả trên bốn tin thật trong fold huấn luyện.
 
 \begin{table}[H]
 \centering
@@ -498,48 +498,140 @@ Bảng~\ref{tab:ablation2} và Hình~\ref{fig:ablation} đối chứng 3 cách b
 \textbf{Mô hình} & \textbf{Biểu diễn Text} & \textbf{Chiến lược} & \textbf{AP $\pm$ std} & \textbf{ROC-AUC} & \textbf{Prec} & \textbf{Rec} & \textbf{F1} & \textbf{$\Delta$ AP} \\
 \midrule
 \multirow{9}{*}{Linear SVM}
-  & A (Không Text)      & original & 0,5475 $\pm$ 0,0353 & 0,9142 & 0,7492 & 0,3097 & 0,4347 & $-$0,3094 \\
-  & A (Không Text)      & balanced & 0,4632 $\pm$ 0,0363 & 0,9235 & 0,2461 & 0,8414 & 0,3806 & $-$0,3937 \\
-  & A (Không Text)      & ROS      & 0,5078 $\pm$ 0,0430 & 0,9198 & 0,4116 & 0,6206 & 0,4930 & $-$0,3491 \\
+ & A (Đặc trưng chung) & original & 0,5541 $\pm$ 0,0184 & 0,9241 & 0,7271 & 0,3110 & 0,4342 & -0,3086 \\
+ & A (Đặc trưng chung) & balanced & 0,4756 $\pm$ 0,0444 & 0,9301 & 0,2475 & \textbf{0,8547} & 0,3838 & -0,3870 \\
+ & A (Đặc trưng chung) & ROS & 0,5276 $\pm$ 0,0306 & 0,9298 & 0,4234 & 0,6483 & 0,5122 & -0,3350 \\
   \cmidrule(lr){2-9}
-  & B + FastText Dense  & original & 0,6946 $\pm$ 0,0221 & 0,9564 & 0,7367 & 0,5014 & 0,5919 & $-$0,1623 \\
-  & B + FastText Dense  & balanced & 0,6423 $\pm$ 0,0305 & 0,9628 & 0,4103 & 0,8313 & 0,5490 & $-$0,2146 \\
-  & B + FastText Dense  & ROS      & 0,6694 $\pm$ 0,0416 & 0,9614 & 0,5618 & 0,7280 & 0,6332 & $-$0,1875 \\
+ & B + FastText Dense & original & 0,7107 $\pm$ 0,0541 & 0,9629 & 0,7946 & 0,5129 & 0,6228 & -0,1519 \\
+ & B + FastText Dense & balanced & 0,6609 $\pm$ 0,0749 & 0,9637 & 0,4223 & 0,8196 & 0,5573 & -0,2018 \\
+ & B + FastText Dense & ROS & 0,6850 $\pm$ 0,0771 & 0,9642 & 0,5649 & 0,6902 & 0,6194 & -0,1776 \\
   \cmidrule(lr){2-9}
-  & C + TF-IDF          & original & \textbf{0,8569} $\pm$ 0,0361 & 0,9821 & \textbf{0,8897} & 0,6584 & 0,7545 & \textbf{0,0000} \\
-  & C + TF-IDF          & balanced & 0,8513 $\pm$ 0,0388 & \textbf{0,9832} & 0,8208 & \textbf{0,7165} & 0,7645 & $-$0,0055 \\
-  & C + TF-IDF          & ROS      & 0,8532 $\pm$ 0,0393 & 0,9822 & 0,8487 & 0,6991 & \textbf{0,7650} & $-$0,0037 \\
+ & C + TF-IDF & original & \textbf{0,8626} $\pm$ 0,0190 & 0,9840 & \textbf{0,8899} & 0,6612 & 0,7584 & 0,0000 \\
+ & C + TF-IDF & balanced & 0,8566 $\pm$ 0,0192 & \textbf{0,9845} & 0,8266 & 0,7238 & \textbf{0,7714} & -0,0060 \\
+ & C + TF-IDF & ROS & 0,8588 $\pm$ 0,0193 & 0,9841 & 0,8497 & 0,7034 & 0,7694 & -0,0038 \\
 \midrule
 \multirow{9}{*}{Random Forest}
-  & A (Không Text)      & original & 0,7515 $\pm$ 0,0487 & 0,9525 & 0,9286 & 0,4492 & 0,6035 & $-$0,1246 \\
-  & A (Không Text)      & balanced & 0,7467 $\pm$ 0,0416 & 0,9660 & 0,8051 & 0,5451 & 0,6491 & $-$0,1293 \\
-  & A (Không Text)      & ROS      & 0,7581 $\pm$ 0,0431 & 0,9649 & 0,8755 & 0,5044 & 0,6384 & $-$0,1180 \\
+ & A (Đặc trưng chung) & original & 0,7491 $\pm$ 0,0377 & 0,9600 & 0,9162 & 0,4419 & 0,5926 & -0,1241 \\
+ & A (Đặc trưng chung) & balanced & 0,7567 $\pm$ 0,0213 & 0,9660 & 0,7804 & 0,5378 & 0,6354 & -0,1165 \\
+ & A (Đặc trưng chung) & ROS & 0,7623 $\pm$ 0,0304 & 0,9602 & 0,8781 & 0,4913 & 0,6274 & -0,1109 \\
   \cmidrule(lr){2-9}
-  & B + FastText Dense  & original & 0,8274 $\pm$ 0,0325 & 0,9798 & \textbf{0,9844} & 0,4128 & 0,5776 & $-$0,0486 \\
-  & B + FastText Dense  & balanced & 0,7972 $\pm$ 0,0414 & 0,9786 & 0,8449 & 0,5887 & 0,6887 & $-$0,0788 \\
-  & B + FastText Dense  & ROS      & 0,8364 $\pm$ 0,0426 & 0,9823 & 0,9626 & 0,4943 & 0,6472 & $-$0,0396 \\
+ & B + FastText Dense & original & 0,8246 $\pm$ 0,0366 & 0,9788 & 0,9735 & 0,3764 & 0,5417 & -0,0486 \\
+ & B + FastText Dense & balanced & 0,7940 $\pm$ 0,0269 & 0,9794 & 0,8660 & 0,5683 & 0,6856 & -0,0792 \\
+ & B + FastText Dense & ROS & 0,8399 $\pm$ 0,0274 & 0,9828 & 0,9669 & 0,4723 & 0,6325 & -0,0333 \\
   \cmidrule(lr){2-9}
-  & C + TF-IDF          & original & 0,8761 $\pm$ 0,0364 & 0,9864 & 0,9746 & 0,4375 & 0,5987 & 0,0000 \\
-  & C + TF-IDF          & balanced & 0,8241 $\pm$ 0,0384 & 0,9839 & 0,8426 & \textbf{0,6482} & \textbf{0,7312} & $-$0,0520 \\
-  & C + TF-IDF          & ROS      & \textbf{0,8824} $\pm$ 0,0309 & \textbf{0,9879} & 0,9737 & 0,5247 & 0,6777 & \textbf{+0,0064} \\
+ & C + TF-IDF & original & 0,8732 $\pm$ 0,0300 & 0,9847 & \textbf{0,9772} & 0,4621 & 0,6253 & 0,0000 \\
+ & C + TF-IDF & balanced & 0,8187 $\pm$ 0,0422 & 0,9835 & 0,8542 & \textbf{0,6541} & \textbf{0,7390} & -0,0544 \\
+ & C + TF-IDF & ROS & \textbf{0,8882} $\pm$ 0,0276 & \textbf{0,9898} & 0,9760 & 0,5509 & 0,7023 & 0,0150 \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-Hai kết luận thực nghiệm rất rõ ràng được rút ra từ Bảng~\ref{tab:ablation2}:
+Bảng~\ref{tab:ablation2} cho thấy hai điểm chính.
 \begin{enumerate}[leftmargin=1.5em]
-  \item \textbf{TF-IDF vượt xa FastText dày đặc trong vai trò biểu diễn văn bản chính:} Dù \texttt{B + FastText Dense} (320 chiều) đã nâng AP rất mạnh so với không dùng văn bản (RF tăng từ 0,7515 lên 0,8274), việc nén toàn bộ bài đăng xuống 64 chiều/trường làm mờ đi các từ khóa đặc hiệu lừa đảo nên vẫn thua \texttt{C + TF-IDF} từ 4,9\% (RF) đến 16,2\% (SVM). Do đó vai trò tối ưu của FastText là \textbf{bổ trợ} (fallback phân cụm + 6 cột \texttt{sim\_*}), đi song hành cùng 5 bộ TF-IDF.
-  \item \textbf{Tác hại của \texttt{class\_weight='balanced'} đối với xếp hạng trên Random Forest:} Ép \texttt{balanced} làm AP của Random Forest tụt sâu tới \textbf{$-$0,0520} (từ 0,8761 xuống 0,8241) và làm Linear SVM giảm nhẹ ($-$0,0055). Ngược lại, giữ phân bố gốc (\texttt{original}) rồi tối ưu ngưỡng OOF ở Mục~\ref{sec:model_cmp} vừa giữ nguyên AP đỉnh (0,8766), vừa đưa F1 của Random Forest lên tới \textbf{0,8195} --- vượt xa mức 0,7312 của \texttt{balanced}.
+\item C đạt AP cao hơn A và B trong cả sáu cặp mô hình và chiến lược. Với trọng số cân bằng, AP của C và B lần lượt là 0,8566 và 0,6609 ở Linear SVM, 0,8187 và 0,7940 ở Random Forest.
+\item C với trọng số cân bằng đạt F1 cao nhất ở cả hai mô hình (0,7714 và 0,7390). So với C gốc, Recall của Random Forest tăng từ 0,4621 lên 0,6541, còn Precision giảm từ 0,9772 xuống 0,8542. AP cao nhất của Random Forest thuộc về C với ROS (0,8882). Đối chứng này chưa so sánh trực tiếp A, B và C trên tổ hợp.
 \end{enumerate}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{fig6_ablation_comparison.png}
+  \includegraphics[width=\textwidth]{ablation_run.png}
   \caption{Trực quan hóa kết quả đối chứng tiền xử lý trên 5-Fold \texttt{Group-Desc} CV: (a) Ablation~1 tăng dần 4 mốc đặc trưng; (b) Ablation~2 so sánh biểu diễn văn bản $\times$ chiến lược cân bằng lớp trên Random Forest và Linear SVM.}
   \label{fig:ablation}
 \end{figure}
 
-\subsection{Đối chiếu các nhánh Pipeline toàn cục}
+\section{Kiểm định tổ hợp đã dùng để đánh giá trên test}
+\begin{table}[H]\centering
+\caption{Trung bình trên 5 fold của C với trọng số lớp cân bằng. Precision, Recall và F1 tính tại ngưỡng 0,5.}
+\small
+\begin{tabular}{lccccc}\toprule
+Kịch bản & AP $\pm$ std & ROC-AUC & Precision & Recall & F1 \\
+\midrule
+Group-Desc & 0,8815 $\pm$ 0,0346 & 0,9896 & 0,9084 & 0,7354 & 0,8119 \\
+Group-Desc+Profile & 0,7023 $\pm$ 0,1262 & 0,9177 & 0,8962 & 0,5305 & 0,6596 \\
+\bottomrule\end{tabular}\end{table}
+Khi tách thêm theo hồ sơ công ty, AP giảm 0,1792 và Recall giảm 20,49 điểm phần trăm. Precision chỉ giảm 1,22 điểm phần trăm. Phần lớn mức giảm F1 đến từ việc bỏ sót nhiều tin giả hơn.
+
+\section{So sánh 7 mô hình trên cùng đặc trưng FT-Cluster}
+\label{sec:model_cmp}
+\subsection{Thiết lập so sánh}
+Nhóm chạy lại hai kịch bản 5 fold trên 14.150 tin huấn luyện. Trong mỗi fold, sáu mô hình đơn dùng chung ma trận đặc trưng C học từ phần huấn luyện. Blend kết hợp chính các dự đoán của LightGBM, LinearSVC đã hiệu chuẩn và Random Forest theo tỷ trọng 50/30/20. Ba thành phần này đều dùng trọng số lớp cân bằng.
+
+AP và ROC-AUC là trung bình của năm fold. Để so sánh hai ngưỡng trên cùng cơ sở, nhóm tính F1 trên toàn bộ dự đoán ngoài fold (OOF) của Group-Desc. Ngưỡng tối ưu của mỗi mô hình được chọn và đo trên cùng tập OOF nên F1 sau chọn ngưỡng có thể lạc quan. Tập test không tham gia phép so sánh này.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{table}[H]
+\centering
+\caption{Kết quả chạy lại trên hai cách chia nhóm. AP đi kèm độ lệch chuẩn giữa các fold. Chữ đậm chỉ giá trị cao nhất của từng chỉ số.}
+\label{tab:models_cv}
+\scriptsize
+\renewcommand{\arraystretch}{1.18}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l c c c c c c c c@{}}
+\toprule
+\multirow{2}{*}{\textbf{Mô hình}} & \multicolumn{2}{c}{\textbf{Group-Desc (5-Fold)}} & \multirow{2}{*}{\textbf{F1@0,5}} & \multicolumn{4}{c}{\textbf{Sau tối ưu ngưỡng OOF (Desc)}} & \textbf{Desc+Profile} \\
+\cmidrule(lr){2-3} \cmidrule(lr){5-8} \cmidrule(lr){9-9}
+ & \textbf{AP $\pm$ std} & \textbf{ROC} & & \textbf{$\tau$} & \textbf{Prec} & \textbf{Rec} & \textbf{F1@$\tau$} & \textbf{AP $\pm$ std} \\
+\midrule
+Complement NB & 0,6360 $\pm$ 0,0712 & 0,9553 & 0,5425 & 0,8027 & 0,4949 & 0,6352 & 0,5563 & 0,5634 $\pm$ 0,1427 \\
+LR cân bằng & 0,8340 $\pm$ 0,0188 & 0,9850 & 0,7412 & 0,6122 & 0,7483 & 0,7820 & 0,7647 & 0,6906 $\pm$ 0,1336 \\
+LR gốc ($C=3$) & 0,8474 $\pm$ 0,0185 & 0,9856 & 0,7165 & 0,1954 & 0,7527 & \textbf{0,7965} & 0,7740 & 0,7006 $\pm$ 0,1293 \\
+LinearSVC hiệu chuẩn & 0,8564 $\pm$ 0,0200 & 0,9852 & 0,7637 & 0,3372 & 0,8052 & 0,7631 & 0,7836 & \textbf{0,7072} $\pm$ 0,1217 \\
+Random Forest & 0,8222 $\pm$ 0,0412 & 0,9842 & 0,7368 & 0,4467 & 0,7706 & 0,7078 & 0,7379 & 0,6115 $\pm$ 0,1249 \\
+LightGBM & 0,8729 $\pm$ 0,0442 & 0,9866 & 0,8041 & 0,5023 & \textbf{0,8806} & 0,7398 & 0,8041 & 0,6781 $\pm$ 0,1361 \\
+\rowcolor{RowAlt}
+Blend & \textbf{0,8813} $\pm$ 0,0349 & \textbf{0,9897} & \textbf{0,8078} & 0,4361 & 0,8801 & 0,7573 & \textbf{0,8141} & 0,7018 $\pm$ 0,1281 \\
+
+
+
+
+
+
+
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{comparison_current.png}
+\caption{Bên trái là AP theo cách chia nhóm. Bên phải là F1 của cùng dự đoán OOF trước và sau khi chọn ngưỡng riêng cho từng mô hình.}
+  \label{fig:models_cv}
+\end{figure}
+Trên Group-Desc, Blend đạt AP 0,8813, hơn LightGBM 0,0084. Tại ngưỡng 0,5, F1 gộp của Blend là 0,8078. Chọn ngưỡng 0,4361 trên OOF nâng F1 lên 0,8141. Ngưỡng này chỉ dùng để đối chứng, còn mô hình đã lưu vẫn dùng ngưỡng 0,5011 của lần chạy ban đầu.
+
+Khi tách thêm theo hồ sơ, LinearSVC đã hiệu chuẩn dẫn đầu về AP với 0,7072, tiếp theo là Blend với 0,7018. Chênh lệch 0,0054 nhỏ so với độ dao động giữa các fold. Ở ngưỡng 0,5, Blend vẫn đạt F1 trung bình cao nhất trong kịch bản này (0,6665).
+
+Mục 6.2 và kết quả trên test giữ nguyên lần chạy tạo ra mô hình đã lưu. Mục 6.3 dùng lần chạy đối chứng riêng. FastText được huấn luyện lại với bốn luồng trong mỗi fold nên biểu diễn học được có thể dao động nhẹ giữa hai lần chạy.
+\subsection{Đối chiếu các nhánh tiền xử lý trong khảo sát trước}
+Bảng sau giữ lại số liệu lịch sử để tham khảo. Các cấu hình khác nhau về cách cân bằng lớp và biểu diễn văn bản.
 Bảng~\ref{tab:pipe_cmp} đối chiếu nhánh \texttt{FT-Cluster} với ba phương án khác từng được nhóm thử nghiệm trên cùng tập \texttt{train.csv}: nhánh dùng \texttt{MiniLM ONNX}, nhánh \texttt{FT-Hybrid} (giữ song song OHE gốc), và nhánh OHE thuần bổ sung \texttt{dept\_macro} (không dùng embedding).
 
 \begin{table}[H]
@@ -557,62 +649,23 @@ MiniLM ONNX + Cluster (\texttt{balanced}) & 23.629 & 0,8531 & 0,8128 & ---    & 
 OHE gốc + \texttt{dept\_macro} (0 embedding) & 23.734 & \textbf{0,8675} & 0,8762 & 0,8836 & \textbf{0,9018} & 0,7152 \\
 \texttt{FT-Hybrid} (FastText + giữ OHE gốc) & 23.741 & 0,8604 & 0,8722 & \textbf{0,8872} & 0,8987 & \textbf{0,7252} \\
 \rowcolor{RowAlt}
-\textbf{\texttt{FT-Cluster} (đề xuất chính)} & \textbf{23.624} & 0,8542 & \textbf{0,8766} & 0,8869 & 0,8987 & 0,7227 \\
+\textbf{\texttt{FT-Cluster} (bản khảo sát)} & \textbf{23.624} & 0,8542 & \textbf{0,8766} & 0,8869 & 0,8987 & 0,7227 \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-Nhánh \texttt{FT-Cluster} khắc phục hoàn toàn điểm yếu của bản MiniLM ONNX (vượt $+0{,}0638$ AP ở Random Forest nhờ bỏ \texttt{balanced} và bỏ sạch thư viện ONNX/HuggingFace/SQLite), nén gọn khối OHE còn 89 cột, đồng thời \textbf{vượt nhánh OHE thuần tới $+0{,}0075$ AP trên kịch bản công ty mới \texttt{Group-Desc+Profile}} (0,7227 so với 0,7152) và đạt OOF F1 cao nhất (0,8376).
+Các nhánh khác nhau cả về biểu diễn lẫn cách cân bằng lớp, nên chênh lệch AP không thể quy riêng cho FastText.
 
-\section{So sánh 7 mô hình trên hai bộ 5-Fold Group CV}
-\label{sec:model_cmp}
-Bảng~\ref{tab:models_cv} và Hình~\ref{fig:models_cv} tổng hợp toàn diện 7 mô hình trên pipeline \texttt{FT-Cluster} dưới cả hai kịch bản kiểm định chéo, cho thấy rõ hiệu quả của cả tổ hợp \texttt{Blend} lẫn kỹ thuật tối ưu ngưỡng OOF.
 
-\begin{table}[H]
-\centering
-\caption{So sánh 7 mô hình trên pipeline \texttt{FT-Cluster} qua hai kịch bản 5-Fold Group CV (\texttt{Group-Desc} và \texttt{Group-Desc+Profile}). In đậm giá trị tốt nhất theo từng cột.}
-\label{tab:models_cv}
-\scriptsize
-\renewcommand{\arraystretch}{1.18}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}l c c c c c c c c@{}}
-\toprule
-\multirow{2}{*}{\textbf{Mô hình}} & \multicolumn{2}{c}{\textbf{Group-Desc (5-Fold)}} & \multirow{2}{*}{\textbf{F1@0,5}} & \multicolumn{4}{c}{\textbf{Sau tối ưu ngưỡng OOF (Desc)}} & \textbf{Desc+Profile} \\
-\cmidrule(lr){2-3} \cmidrule(lr){5-8} \cmidrule(lr){9-9}
- & \textbf{AP $\pm$ std} & \textbf{ROC} & & \textbf{$\tau$} & \textbf{Prec} & \textbf{Rec} & \textbf{F1@$\tau$} & \textbf{AP $\pm$ std} \\
-\midrule
-Complement NB        & 0,6301 $\pm$ 0,0291 & 0,9510 & 0,5292 & 0,8320 & 0,4814 & 0,6206 & 0,5422 & 0,5620 $\pm$ 0,1289 \\
-LR (balanced)        & 0,8279 $\pm$ 0,0270 & 0,9844 & 0,7194 & 0,7049 & 0,8003 & 0,7224 & 0,7594 & 0,6634 $\pm$ 0,1388 \\
-LR (C=3,0, orig)     & 0,8421 $\pm$ 0,0267 & 0,9849 & 0,7295 & 0,2682 & 0,8006 & 0,7297 & 0,7635 & 0,6697 $\pm$ 0,1399 \\
-Calibrated LinearSVC & 0,8542 $\pm$ 0,0341 & 0,9832 & 0,7521 & 0,3012 & 0,8128 & 0,7762 & 0,7941 & 0,6815 $\pm$ 0,1323 \\
-Random Forest        & 0,8766 $\pm$ 0,0315 & 0,9876 & 0,6158 & 0,2083 & 0,8454 & \textbf{0,7951} & 0,8195 & 0,6857 $\pm$ 0,0961 \\
-LightGBM (Sparse)    & 0,8869 $\pm$ 0,0255 & 0,9881 & 0,7458 & 0,1597 & 0,9069 & 0,7645 & 0,8297 & 0,6948 $\pm$ 0,1197 \\
-\rowcolor{RowAlt}
-\textbf{Blend (LGBM+SVM+RF)} & \textbf{0,8987} $\pm$ 0,0311 & \textbf{0,9902} & \textbf{0,7551} & 0,2549 & \textbf{0,9097} & 0,7762 & \textbf{0,8376} & \textbf{0,7227} $\pm$ 0,1175 \\
-\bottomrule
-\end{tabular}}
-\end{table}
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\textwidth]{fig7_model_comparison_cv.png}
-  \caption{So sánh 7 mô hình trên pipeline \texttt{FT-Cluster}: (a) AP trên cả hai kịch bản CV chứng minh \texttt{Blend} vượt trội mọi mô hình đơn lẻ; (b) tối ưu ngưỡng OOF kéo F1 tăng mạnh ở mọi mô hình, đặc biệt Random Forest nhảy $+20{,}37$ điểm \%.}
-  \label{fig:models_cv}
-\end{figure}
 
-Ba phát hiện nổi bật từ Bảng~\ref{tab:models_cv}:
-\begin{itemize}[leftmargin=1.5em]
-  \item \textbf{Tính bổ trợ mạnh mẽ của \texttt{Blend}:} Tổ hợp \texttt{Blend} vượt mô hình đơn tốt nhất (\texttt{LightGBM Sparse}) thêm \textbf{$+0{,}0118$ AP} trên \texttt{Group-Desc} (đạt 0,8987, ROC-AUC = 0,9902) và đặc biệt tăng vọt \textbf{$+0{,}0279$ AP} trên kịch bản công ty mới \texttt{Group-Desc+Profile} (đạt \textbf{0,7227} so với 0,6948).
-  \item \textbf{Tác động quyết định của tối ưu ngưỡng OOF:} Tại ngưỡng mặc định 0,5, Random Forest chỉ đạt Recall = 45,20\% (F1 = 0,6158); sau khi tối ưu ngưỡng trên OOF ($\tau = 0{,}2083$), Recall tăng lên 79,51\% và F1 vọt lên 0,8195. Tương tự, \texttt{Blend} tăng F1 từ 0,7551 lên \textbf{0,8376} (Precision = 90,97\%, Recall = 77,62\%).
-  \item \textbf{Khoảng cách giữa hai kịch bản CV:} Trên mọi mô hình, AP giảm khoảng 0,17--0,19 khi chuyển từ \texttt{Group-Desc} sang \texttt{Group-Desc+Profile}, xác nhận rằng phát hiện tin lừa đảo từ các doanh nghiệp/hồ sơ chưa từng gặp khó hơn đáng kể và luôn cần được báo cáo song song.
-\end{itemize}
 
 \section{Đánh giá một lần cuối trên Hold-out \texttt{test.csv}}
-Sau khi khóa cấu hình \texttt{FT-Cluster + Blend} (23.626 cột) và cố định ngưỡng quyết định $\tau = 0{,}3042$ tìm được từ OOF của toàn bộ 5 fold Train (OOF Precision = 93,20\%, Recall = 75,73\%, F1 = 83,56\%), mô hình được huấn luyện lại trên toàn bộ 14.150 tin Train sạch và chấm \textbf{duy nhất một lần} trên 3.576 tin \texttt{test.csv}. Kết quả được tóm tắt tại Bảng~\ref{tab:test_final} và Hình~\ref{fig:test_eval}.
+Nhóm huấn luyện tổ hợp C trên 14.150 tin với 23.626 đặc trưng và ngưỡng OOF 0,5011. Trong 3.576 tin kiểm thử, mô hình phân loại đúng 3.391 tin thật và 155 tin giả.
 
 \begin{table}[H]
 \centering
-\caption{Kết quả đánh giá cuối cùng của \texttt{FT-Cluster + Blend} trên Hold-out \texttt{test.csv} ($n = 3.576$, 173 tin giả) tại ngưỡng cố định $\tau = 0{,}3042$, kèm tách riêng 2.749 tin có mô tả hoàn toàn mới.}
+\caption{Kết quả trên 3.576 tin kiểm thử, gồm 173 tin giả. Ngưỡng quyết định là 0,5011.}
 \label{tab:test_final}
 \footnotesize
 \renewcommand{\arraystretch}{1.18}
@@ -620,30 +673,39 @@ Sau khi khóa cấu hình \texttt{FT-Cluster + Blend} (23.626 cột) và cố đ
 \toprule
 \textbf{Thước đo đánh giá trên Test} & \textbf{Kết quả} & \textbf{Ý nghĩa vận hành thực tế} \\
 \midrule
-Average Precision (AP / PR-AUC) & \textbf{0,9728} & Chất lượng xếp hạng tin giả lên đầu danh sách rất cao. \\
-ROC-AUC                         & \textbf{0,9972} & Xác suất xếp điểm một tin giả cao hơn một tin thật ngẫu nhiên. \\
-Precision (lớp 1)               & \textbf{96,79\%} & 151/156 tin bị gắn cờ đúng là lừa đảo; chỉ báo nhầm 5/3.403 tin thật (FPR = 0,15\%). \\
-Recall (lớp 1)                  & \textbf{87,28\%} & Phát hiện 151/173 tin giả; bỏ sót 22 tin giả (12,72\%). \\
-F1-score (lớp 1)                & \textbf{91,79\%} & Cân bằng cao giữa độ chính xác cảnh báo và độ bao phủ. \\
-Accuracy                        & 99,24\%          & Phân loại đúng 3.549/3.576 tin (mốc nền đoán toàn thật là 95,16\%). \\
-Precision@Top5\% (179 tin)      & \textbf{89,94\%} & Nếu kiểm duyệt viên chỉ xem 5\% tin rủi ro nhất, $\sim$9/10 tin là lừa đảo. \\
-Recall@Top5\% (179 tin)         & \textbf{93,06\%} & Xem 5\% danh sách giúp bắt trúng 161/173 tin giả toàn tập Test. \\
+Average Precision & 0,9624 & AP trên toàn bộ tập kiểm thử. \\
+ROC-AUC & 0,9956 & Khả năng xếp hạng tin giả cao hơn tin thật. \\
+Precision & 92,81\% & Trong 167 tin bị gắn cờ có 155 tin giả. \\
+Recall & 89,60\% & Phát hiện 155/173 tin giả, bỏ sót 18 tin. \\
+F1 & \textbf{91,18\%} & Trung bình điều hòa của Precision và Recall. \\
+Accuracy & 99,16\% & 3.546 dự đoán đúng, 12 báo nhầm và 18 bỏ sót. \\
 \midrule
-\rowcolor{RowAlt}
-\textbf{Tách riêng 2.749 tin mô tả mới} & \textbf{AP = 0,9417} & Loại bỏ 827 tin trùng mô tả với Train: vẫn đạt \textbf{F1 = 86,29\%}, \textbf{Recall = 79,44\%}. \\
+Precision@Top 5\% & 88,27\% & 158/179 tin điểm cao nhất là tin giả. \\
+Recall@Top 5\% & 91,33\% & Nhóm này chứa 158/173 tin giả. \\
+Mô tả chưa gặp & AP 0,9256 & Trên 2.756 tin, F1 đạt 86,11\% và Recall đạt 83,78\%. \\
+
+
+
+
+
+
+
+
+
+
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{fig8_test_eval_curves.png}
-  \caption{Đánh giá cuối cùng trên Hold-out \texttt{test.csv} của \texttt{FT-Cluster + Blend}: (a) đường cong PR với mốc ngưỡng OOF $\tau = 0{,}304$; (b) ma trận nhầm lẫn (chỉ 5 ca báo nhầm); (c) đường cong hiệu chuẩn xác suất.}
+  \includegraphics[width=\textwidth]{test_run.png}
+\caption{Đường Precision--Recall, ma trận nhầm lẫn và đường hiệu chuẩn trên test. Điểm màu cam ứng với ngưỡng OOF 0,5011.}
   \label{fig:test_eval}
 \end{figure}
 
 \section{Phân tích lỗi theo tình trạng hồ sơ công ty và hạn chế}
-Để đánh giá sâu độ bền của hệ thống, Bảng~\ref{tab:profile_slices} phân rã toàn bộ 3.576 tin Test và 27 lỗi dự đoán (5~False Positive, 22~False Negative) theo ba trạng thái quen thuộc của \texttt{company\_profile} so với tập huấn luyện.
+Bảng dưới phân loại 30 lỗi theo tình trạng hồ sơ công ty sau khi làm sạch.
 
 \begin{table}[H]
 \centering
@@ -657,19 +719,26 @@ Recall@Top5\% (179 tin)         & \textbf{93,06\%} & Xem 5\% danh sách giúp b�
 \textbf{Trạng thái \texttt{company\_profile} so với Train} & \textbf{Số tin} & \textbf{Tin giả} & \textbf{TP} & \textbf{FN (bỏ sót)} & \textbf{FP (báo nhầm)} & \textbf{Recall} \\
 \midrule
 Đã gặp trong Train     & 2.822 & 68  & 67  & 1  & 0 & \textbf{98,53\%} \\
-Để trống               & 636   & 103 & 84  & 19 & 5 & 81,55\% \\
+Để trống & 636 & 103 & 88 & 15 & 12 & 85,44\% \\
 Hồ sơ mới chưa gặp     & 118   & 2   & 0   & 2  & 0 & 0,00\% \\
 \midrule
-\textbf{Tổng toàn tập Test} & \textbf{3.576} & \textbf{173} & \textbf{151} & \textbf{22} & \textbf{5} & \textbf{87,28\%} \\
+\textbf{Tổng toàn tập Test} & 3.576 & 173 & 155 & 18 & 12 & \textbf{89,60\%} \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-\begin{warnbox}[Lưu ý khoa học và giới hạn phạm vi sử dụng]
+\subsection{Vì sao mô hình dự đoán sai?}
+\textbf{Báo nhầm.} Cả 12 tin thật bị báo nhầm đều thiếu hồ sơ công ty, trong đó 11 tin còn thiếu logo. Chỉ 11,38\% tin thật dự đoán đúng thiếu cả hai. Mô tả của nhóm báo nhầm trung bình dài 71 từ so với 184 từ ở nhóm đúng. Trong LightGBM, đóng góp SHAP trung bình của cờ thiếu hồ sơ là $+0{,}406$ và của cờ thiếu cả logo lẫn hồ sơ là $+0{,}396$ trên thang log-odds. Cả hai đều đẩy điểm về phía tin giả.
+
+\textbf{Bỏ sót.} Trong 18 tin giả bị bỏ sót, 10 tin có câu hỏi tuyển dụng và 8 tin có thông tin lương. Các tỷ lệ tương ứng ở nhóm phát hiện đúng là 36,77\% và 24,52\%. Một số tin dùng cách diễn đạt chuyên môn như \emph{Quant Analyst} và \emph{Business Development Manager} chỉ nhận điểm khoảng 0,01 và 0,03. Các quan sát này gợi ý rằng một số tin giả có hình thức gần với tin tuyển dụng thông thường.
+
+\textbf{Mức độ đồng thuận.} Điểm trung bình của LightGBM, SVM và Random Forest trên nhóm báo nhầm lần lượt là 70,73\%, 41,58\% và 49,89\%. Có 8/12 tin báo nhầm nằm trong khoảng điểm tổ hợp 0,4 đến 0,6. Với nhóm bỏ sót, chỉ 3/18 tin nằm trong khoảng này và cả ba mô hình cùng cho điểm dưới 0,5 ở 14/18 tin.
+
+\begin{warnbox}[Diễn giải kết quả kiểm thử]
 \begin{enumerate}[leftmargin=1.4em, itemsep=2pt]
-  \item \textbf{Sự chênh lệch giữa điểm Test (0,9728) và CV (0,8987 / 0,7227):} Do cặp \texttt{train.csv}/\texttt{test.csv} ban đầu được chia ngẫu nhiên theo tầng, tập Test có 827/3.576 tin (23,1\%) trùng mô tả chuẩn hóa với Train. Khi tách riêng 2.749 tin có mô tả hoàn toàn mới, AP đạt \textbf{0,9417} (F1 = 86,29\%) --- vẫn rất cao nhờ học trên trọn 14.150 tin và có nhiều hồ sơ quen thuộc. Vì vậy, khi ước lượng hiệu năng triển khai cho công ty mới hoàn toàn, cần lấy mốc \textbf{5-Fold \texttt{Group-Desc+Profile} (AP = 0,7227)} làm cận dưới tin cậy.
-  \item \textbf{Điểm yếu tập trung ở tin thiếu hồ sơ và hồ sơ mới:} 19/22 ca bỏ sót và 5/5 ca báo nhầm đều rơi vào nhóm \emph{Để trống hồ sơ công ty}. Riêng nhóm \emph{Hồ sơ mới chưa gặp} trên Test chỉ có đúng 2 tin giả nên không đủ cỡ mẫu để ước lượng Recall trên Test.
-  \item \textbf{Khuyến nghị vận hành:} Hệ thống phù hợp nhất trong vai trò \textbf{công cụ xếp hạng hỗ trợ kiểm duyệt viên} (xem Top~5\% rủi ro đã bắt được 93,06\% tin giả), không nên tự động khóa tài khoản mà không có bước xác minh thủ công. Ngoài ra, dữ liệu EMSCAD được thu thập bằng tiếng Anh giai đoạn 2012--2014 nên cần thu thập thêm dữ liệu mới và kiểm thử lại trước khi áp dụng cho tin tuyển dụng tiếng Việt hiện đại.
+\item Trong 820 tin có mô tả từng xuất hiện ở tập huấn luyện, cả 62 tin giả đều được phát hiện. Cả 30 lỗi nằm trong 2.756 tin có mô tả mới, với Recall 93/111 (83,78\%). Sự trùng lặp này có thể góp phần giải thích AP trên test cao hơn AP kiểm định theo nhóm.
+\item Chỉ 1/18 tin bỏ sót có tiêu đề trùng với tin giả trong tập huấn luyện, so với 97/155 tin phát hiện đúng. Nhóm hồ sơ mới chỉ có hai tin giả nên chưa đủ để ước lượng ổn định Recall cho nhóm này.
+\item Các kết quả mô tả lần chạy đã lưu. SHAP giải thích điểm của LightGBM, không cho phép kết luận quan hệ nhân quả cho toàn bộ tổ hợp.
 \end{enumerate}
 \end{warnbox}
 
